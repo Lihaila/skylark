@@ -15,7 +15,13 @@ Skylark is a client only. It includes no servers, so you need a server or subscr
 | Windows x64 | Go, Wails | [`windows/`](windows) |
 | Linux x64 and arm64 | Go, Wails | [`windows/`](windows) |
 
-> **Note:** the iOS and Android apps are currently in review on the App Store and Google Play.
+## Download
+
+- **iPhone, iPad and Mac:** [App Store](https://apps.apple.com/app/id6829507413)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.lihaila.skylark)
+- **Windows and Linux:** [lihaila.com/en/skylark](https://lihaila.com/en/skylark), US$2.99 for one license that covers up to 3 PCs
+
+Skylark is not available in mainland China or France.
 
 ## Features
 
