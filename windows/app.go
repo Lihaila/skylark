@@ -26,7 +26,7 @@ var geositeCN []byte
 //go:embed rules/geoip-cn.srs
 var geoipCN []byte
 
-const version = "1.1.1"
+const version = "1.1.2"
 
 // App holds everything the window can call (methods are bound to window.go.main.App).
 type App struct {
@@ -208,21 +208,29 @@ func (a *App) DeleteNode(id string) core.AppState {
 	return st
 }
 
-// Ping returns TCP latency in ms per node id (-1 = timeout).
+// Ping returns real end-to-end latency (generate_204 via sing-box URLTest) in ms per node id (-1 = timeout).
+// Falls back to direct TCP handshake only if the probe engine fails to start.
 func (a *App) Ping(ids []string) map[string]int {
-	nodes := map[string]core.Node{}
-	for _, n := range a.store.State().Nodes {
-		nodes[n.ID] = n
+	st := a.store.State()
+	byID := map[string]core.Node{}
+	for _, n := range st.Nodes {
+		byID[n.ID] = n
+	}
+	targets := make([]core.Node, 0, len(ids))
+	for _, id := range ids {
+		if n, ok := byID[id]; ok {
+			targets = append(targets, n)
+		}
+	}
+	if res, err := engine.URLTestAll(targets, st.Settings.DirectDNS, 5*time.Second); err == nil {
+		return res
 	}
 	out := map[string]int{}
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 16)
-	for _, id := range ids {
-		n, ok := nodes[id]
-		if !ok {
-			continue
-		}
+	for _, n := range targets {
+		n := n
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

@@ -70,6 +70,28 @@ class SkylarkVpnService : VpnService(), PlatformInterface, CommandServerHandler 
         private const val NOTIFY_ID = 1
 
         @Volatile private var libboxReady = false
+        @Volatile private var activeInstance: SkylarkVpnService? = null
+
+        @Synchronized
+        fun ensureLibbox(context: android.content.Context) {
+            if (libboxReady) return
+            val app = context.applicationContext
+            val work = File(app.filesDir, "work").apply { mkdirs() }
+            val options = SetupOptions().apply {
+                basePath = app.filesDir.absolutePath
+                workingPath = work.absolutePath
+                tempPath = app.cacheDir.absolutePath
+                fixAndroidStack = false
+                logMaxLines = 2000
+                crashReportSource = "Skylark"
+            }
+            Libbox.setup(options)
+            libboxReady = true
+        }
+
+        fun protectIfActive(fd: Int) {
+            activeInstance?.protect(fd)
+        }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -78,6 +100,11 @@ class SkylarkVpnService : VpnService(), PlatformInterface, CommandServerHandler 
     private var tunFd: ParcelFileDescriptor? = null
     private val connectivity by lazy { getSystemService(ConnectivityManager::class.java) }
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        activeInstance = this
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -96,6 +123,7 @@ class SkylarkVpnService : VpnService(), PlatformInterface, CommandServerHandler 
     }
 
     override fun onDestroy() {
+        if (activeInstance === this) activeInstance = null
         closeAll()
         scope.cancel()
         super.onDestroy()
@@ -170,20 +198,7 @@ class SkylarkVpnService : VpnService(), PlatformInterface, CommandServerHandler 
         networkCallback = null
     }
 
-    private fun ensureLibbox() {
-        if (libboxReady) return
-        val work = File(filesDir, "work").apply { mkdirs() }
-        val options = SetupOptions().apply {
-            basePath = filesDir.absolutePath
-            workingPath = work.absolutePath
-            tempPath = cacheDir.absolutePath
-            fixAndroidStack = false
-            logMaxLines = 2000
-            crashReportSource = "Skylark"
-        }
-        Libbox.setup(options)
-        libboxReady = true
-    }
+    private fun ensureLibbox() = ensureLibbox(this)
 
     private fun startTrafficClient() {
         val options = CommandClientOptions().apply {

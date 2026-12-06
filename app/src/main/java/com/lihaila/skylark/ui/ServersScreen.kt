@@ -65,12 +65,32 @@ import com.lihaila.skylark.data.AppStore
 import com.lihaila.skylark.data.Node
 import com.lihaila.skylark.vpn.VpnState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /** Latency results survive tab switches but not app restarts. -1 = timeout, -2 = testing. */
 object Latency {
     val map = mutableStateMapOf<String, Int>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var currentJob: Job? = null
+    private var generation = 0L
+
+    fun testAll(context: android.content.Context, nodes: List<Node>, directDns: String) {
+        currentJob?.cancel()
+        val gen = ++generation
+        nodes.forEach { map[it.id] = -2 }
+        val appContext = context.applicationContext
+        currentJob = scope.launch {
+            Network.urlTestAll(appContext, nodes, directDns) { id, ms ->
+                scope.launch {
+                    if (gen == generation) map[id] = ms
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,9 +104,8 @@ fun ServersScreen(actions: AppActions, scope: CoroutineScope, modifier: Modifier
     var editing by remember { mutableStateOf<Node?>(null) }
     var updating by remember { mutableStateOf(false) }
 
-    fun testAll() = scope.launch {
-        state.nodes.forEach { Latency.map[it.id] = -2 }
-        Network.pingAll(state.nodes) { id, ms -> Latency.map[id] = ms }
+    fun testAll() {
+        Latency.testAll(context, state.nodes, state.settings.directDns)
     }
 
     Column(modifier.fillMaxSize()) {

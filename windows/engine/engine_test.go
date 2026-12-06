@@ -2,6 +2,7 @@ package engine
 
 import (
 	"testing"
+	"time"
 
 	"github.com/Lihaila/skylark/windows/core"
 )
@@ -24,6 +25,27 @@ func TestGeneratedConfigsAreValid(t *testing.T) {
 		cfg := core.BuildConfig(s, "JP", dir, "127.0.0.1:9090", "secret")
 		if err := Check(cfg); err != nil {
 			t.Errorf("mode %s: %v\n%s", mode, err, cfg)
+		}
+	}
+}
+
+// URLTestAll accepts Hysteria2 and filters malformed nodes without failing the batch.
+func TestURLTestAllHandlesHysteria2AndMalformedNodes(t *testing.T) {
+	hy2 := core.ParseText("hy2://secret@127.0.0.1:1?sni=example.com&insecure=1#hy2")
+	if len(hy2) != 1 {
+		t.Fatal("hy2 parse failed")
+	}
+	hy2[0].ID = "hy2-node"
+	bad := core.Node{ID: "bad-node", Name: "bad", Outbound: `{"type":"unknown_protocol"}`}
+	broken := core.Node{ID: "broken-json", Name: "broken", Outbound: `{not-json`}
+
+	res, err := URLTestAll([]core.Node{hy2[0], bad, broken}, "1.1.1.1", 300*time.Millisecond)
+	if err != nil {
+		t.Fatalf("URLTestAll returned error: %v", err)
+	}
+	for _, id := range []string{"hy2-node", "bad-node", "broken-json"} {
+		if got, ok := res[id]; !ok || got != -1 {
+			t.Errorf("node %s: got (%d, %v), want (-1, true)", id, got, ok)
 		}
 	}
 }
