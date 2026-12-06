@@ -134,20 +134,9 @@ final class VPNController: ObservableObject {
 
     // MARK: - live traffic from the tunnel's command server (a unix socket in the App Group)
 
-    private static var setupDone = false
-
     private func startTraffic() {
         guard commandClient == nil else { return }
-        if !Self.setupDone {
-            let o = LibboxSetupOptions()
-            o.basePath = AppGroup.container.path
-            o.workingPath = AppGroup.workDir.path
-            o.tempPath = AppGroup.tempDir.path
-            o.crashReportSource = "app"
-            var err: NSError?
-            LibboxSetup(o, &err)
-            Self.setupDone = err == nil
-        }
+        NetworkUtil.ensureLibboxSetup()
         let handler = TrafficHandler { [weak self] t in Task { @MainActor in self?.traffic = t } }
         let options = LibboxCommandClientOptions()
         options.addCommand(LibboxCommandStatus)

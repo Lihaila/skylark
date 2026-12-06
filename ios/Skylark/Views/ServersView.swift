@@ -5,11 +5,17 @@ import SwiftUI
 final class Latency: ObservableObject {
     static let shared = Latency()
     @Published var ms: [String: Int] = [:]
+    private var currentTask: Task<Void, Never>?
 
-    func testAll(_ nodes: [Node]) {
+    func testAll(_ nodes: [Node], directDns: String) {
+        currentTask?.cancel()
         for n in nodes { ms[n.id] = -2 }
-        for n in nodes {
-            Task { let r = await NetworkUtil.tcpPing(n); ms[n.id] = r }
+        currentTask = Task.detached(priority: .userInitiated) {
+            await NetworkUtil.urlTestAll(nodes, directDns: directDns) { id, delay in
+                Task { @MainActor in
+                    Latency.shared.ms[id] = delay
+                }
+            }
         }
     }
 }
@@ -66,7 +72,7 @@ struct ServersView: View {
             .navigationTitle("Servers")
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { latency.testAll(store.state.nodes) } label: { Image(systemName: "speedometer") }
+                    Button { latency.testAll(store.state.nodes, directDns: store.state.settings.directDns) } label: { Image(systemName: "speedometer") }
                         .accessibilityLabel("Test speed")
                     if !store.state.subs.isEmpty {
                         Button { Task { await updateAll() } } label: {
