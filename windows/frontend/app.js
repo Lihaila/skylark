@@ -81,7 +81,8 @@ function renderHome() {
     ? `<div class="grow"><div class="server-name">${esc(n.name)}</div><div class="server-meta">${esc(nodeMeta(n))}</div></div><span>›</span>`
     : `<div><div class="server-name">${t("noServer")}</div><div class="server-meta">${t("addServerHint")}</div></div>`;
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
-  $("modeHint").textContent = state.mode === "RULE" ? t("modeRuleHint", { country: countryName(info.country) })
+  $("modeHint").textContent = state.mode === "RULE"
+    ? (info.country ? t("modeRuleHint", { country: countryName(info.country) }) : t("modeRuleHintNone"))
     : state.mode === "GLOBAL" ? t("modeGlobalHint") : t("modeDirectHint");
 }
 function tickTimer() {
@@ -111,13 +112,11 @@ function renderServers() {
 
 function renderRules() {
   const s = state.settings;
-  $("bypassHome").checked = s.bypassHome;
-  $("bypassChina").checked = s.bypassChina;
   const sel = $("countrySel");
   if (!sel.options.length || sel.dataset.lang !== lang()) {
-    const codes = "AE AR AT AU BD BE BR CA CH CL CO CZ DE DK EG ES FI FR GB GR HK HU ID IE IL IN IT JP KE KR KZ MA MO MX MY NG NL NO NZ PE PH PK PL PT QA RO RU SA SE SG TH TR TW UA US VN ZA".split(" ");
+    const codes = "AE AR AT AU BD BE BR CA CH CL CN CO CZ DE DK EG ES FI FR GB GR HK HU ID IE IL IN IT JP KE KR KZ MA MO MX MY NG NL NO NZ PE PH PK PL PT QA RO RU SA SE SG TH TR TW UA US VN ZA".split(" ");
     const opts = codes.map(c => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang()));
-    sel.innerHTML = `<option value="">${esc(t("auto", { country: countryName(info.detectedCountry) }))}</option>` +
+    sel.innerHTML = `<option value="">${esc(t("off"))}</option>` +
       opts.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("");
     sel.dataset.lang = lang();
   }
@@ -264,8 +263,6 @@ async function saveSettings(change) {
   setState(await api().SaveSettings(s));
   info = await api().GetInfo(); render();
 }
-$("bypassHome").onchange = e => saveSettings(s => s.bypassHome = e.target.checked);
-$("bypassChina").onchange = e => saveSettings(s => s.bypassChina = e.target.checked);
 $("countrySel").onchange = e => saveSettings(s => s.homeCountry = e.target.value);
 $("langSel").onchange = e => saveSettings(s => s.language = e.target.value);
 $("ipv6").onchange = e => saveSettings(s => s.ipv6 = e.target.checked);

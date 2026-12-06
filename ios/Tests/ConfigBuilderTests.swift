@@ -31,10 +31,33 @@ final class ConfigBuilderTests: XCTestCase {
         XCTAssertTrue(rules(c).contains { ($0["domain_suffix"] as? [String]) == [".uk"] })
     }
 
-    func testChinaBypassAddsBundledRuleSets() throws {
-        let c = try build { $0.settings.bypassChina = true }
+    func testDefaultHasNoCountryBypass() throws {
+        let c = try build { $0.settings.homeCountry = "" }
+        XCTAssertEqual(route(c)["final"] as? String, "proxy")
+        XCTAssertFalse(rules(c).contains { $0["domain_suffix"] != nil || $0["rule_set"] != nil })
+        let sets = (route(c)["rule_set"] as? [[String: Any]] ?? [])
+        XCTAssertTrue(sets.isEmpty)
+    }
+
+    func testChinaDirectCountryAddsBundledRuleSets() throws {
+        let c = try build { $0.settings.homeCountry = "CN" }
         let sets = (route(c)["rule_set"] as? [[String: Any]] ?? []).compactMap { $0["tag"] as? String }
         XCTAssertTrue(sets.contains("geosite-cn") && sets.contains("geoip-cn"))
+        XCTAssertFalse(rules(c).contains { ($0["domain_suffix"] as? [String]) == [".cn"] })
+    }
+
+    func testLegacySettingsMigration() throws {
+        let legacyChina = Data(#"{"bypassHome":false,"bypassChina":true,"homeCountry":""}"#.utf8)
+        let s1 = try JSONDecoder().decode(Settings.self, from: legacyChina)
+        XCTAssertEqual(s1.homeCountry, "CN")
+
+        let legacyDisabled = Data(#"{"bypassHome":false,"bypassChina":false,"homeCountry":"US"}"#.utf8)
+        let s2 = try JSONDecoder().decode(Settings.self, from: legacyDisabled)
+        XCTAssertEqual(s2.homeCountry, "")
+
+        let legacyAuto = Data(#"{"bypassHome":true,"bypassChina":false,"homeCountry":""}"#.utf8)
+        let s3 = try JSONDecoder().decode(Settings.self, from: legacyAuto)
+        XCTAssertEqual(s3.homeCountry, "")
     }
 
     func testGlobalModeHasNoCountryRules() throws {
@@ -79,7 +102,11 @@ final class ConfigBuilderTests: XCTestCase {
         let c = try build()
         let tun = try XCTUnwrap((c["inbounds"] as? [[String: Any]])?.first)
         XCTAssertEqual(tun["stack"] as? String, "gvisor")
+        #if os(macOS)
+        XCTAssertEqual(tun["mtu"] as? Int, 1500, "macOS caps tunnel MTU at 1500")
+        #else
         XCTAssertEqual(tun["mtu"] as? Int, 9000, "iPhone/iPad (and the simulator) use 9000; only the Mac caps it")
+        #endif
         XCTAssertEqual(tun["address"] as? [String], ["172.19.0.1/30"])
         XCTAssertEqual((c["dns"] as? [String: Any])?["strategy"] as? String, "ipv4_only")
         XCTAssertEqual((c["ntp"] as? [String: Any])?["enabled"] as? Bool, true, "Reality needs an accurate clock")

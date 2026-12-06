@@ -12,12 +12,7 @@ final class Store: ObservableObject {
         if let data = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(AppState.self, from: data) {
             state = s
         } else {
-            // First run: China bypass and the Alibaba DNS only make sense for people in mainland China.
-            var s = AppState()
-            let inChina = Country.detect() == "CN"
-            s.settings.bypassChina = inChina
-            s.settings.directDns = inChina ? "223.5.5.5" : "1.1.1.1"
-            state = s
+            state = AppState()
             save()
         }
     }

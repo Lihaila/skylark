@@ -18,7 +18,7 @@ func TestGeneratedConfigsAreValid(t *testing.T) {
 		s := core.DefaultState()
 		s.Nodes = nodes
 		s.Mode = mode
-		s.Settings.BypassChina = false
+		s.Settings.HomeCountry = "JP"
 		s.Rules = []core.Rule{{ID: "1", Type: core.DomainSuffix, Value: "example.com", Action: core.ActionDirect},
 			{ID: "2", Type: core.GeoIP, Value: "LAN", Action: core.ActionDirect}}
 		cfg := core.BuildConfig(s, "JP", dir, "127.0.0.1:9090", "secret")

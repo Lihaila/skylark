@@ -2,7 +2,11 @@ import Foundation
 
 /// Files shared between the app and the packet tunnel extension.
 enum AppGroup {
+    #if os(macOS)
+    static let id = "9VR66834PF.group.com.lihaila.skylark"
+    #else
     static let id = "group.com.lihaila.skylark"
+    #endif
     static let tunnelBundleID = "com.lihaila.skylark.tunnel"
 
     static var container: URL {

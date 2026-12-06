@@ -7,41 +7,79 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		029B75702FDA76C9D41AA935 /* LinkParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14AF7C839C4B8EE6729B8250 /* LinkParser.swift */; };
+		05FF506EE77DE989B4BDA3FB /* ServersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11CBD57A202094F56E039DB /* ServersView.swift */; };
+		06B1F98132E55BF8BC0E09AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 151B21D1D72174B5360FA45F /* Assets.xcassets */; };
 		0949808CFA3E634C959F3C64 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C49EB1D623E48DA50EAF5F /* AppGroup.swift */; };
 		0E165B39552FB631C7E199BC /* Libbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0418D8671C82AF4712C43E83 /* Libbox.xcframework */; };
+		1263FC001F12676B67BD718E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B7B3EA40773A2A6CD78F90F6 /* Localizable.xcstrings */; };
 		1559B6B96D4385149C1DD2F4 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C78EAF774B40CB841B18834 /* NetworkExtension.framework */; };
 		21C4A22A9B7D84FA79B43094 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71AA9B38C6E4E38B519A1C14 /* PacketTunnelProvider.swift */; };
+		24A26AA912C2DEE3D0A0FC50 /* Libbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0418D8671C82AF4712C43E83 /* Libbox.xcframework */; };
 		24A9902F65B8DC0D2B34C4D7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 151B21D1D72174B5360FA45F /* Assets.xcassets */; };
 		30FDEC6FDB69CBF7A7789594 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C49EB1D623E48DA50EAF5F /* AppGroup.swift */; };
 		32958A244BF6CF71D3B99E4A /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27ECB4D2E779B307A955763A /* Store.swift */; };
+		34A53E9DB8E8FE4630861E29 /* geosite-cn.srs in Resources */ = {isa = PBXBuildFile; fileRef = A8B951BF87445D6E4B732FB5 /* geosite-cn.srs */; };
 		35C4379A3ACC13644E0193A4 /* Libbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0418D8671C82AF4712C43E83 /* Libbox.xcframework */; };
+		36095FD80B679D82079C0CC8 /* ConfigBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E818E78F996CA40E1564F6 /* ConfigBuilderTests.swift */; };
+		3804EA18400D35EE2F67E0CA /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C09C1FD6D20EC0EB0846F5 /* Language.swift */; };
+		3F7BFC1E484C6DFB2A447826 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C49EB1D623E48DA50EAF5F /* AppGroup.swift */; };
+		427A69B561E3EDEACF9B2316 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190B9D367E5AB8C9C00DC5B7 /* Models.swift */; };
+		434625DB92446B64F862DBC2 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71AA9B38C6E4E38B519A1C14 /* PacketTunnelProvider.swift */; };
 		45DCBEDE372106C8B5C484D9 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C78EAF774B40CB841B18834 /* NetworkExtension.framework */; };
+		4D4957775D1A22BB744B70C5 /* SkylarkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC3B17D37191944E34C6EBD /* SkylarkApp.swift */; };
 		5073ECA83618BE93065596AC /* QRScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC5F9A6816E2A8CC019211F /* QRScanner.swift */; };
 		5155DD6EE529861E7C02EA5B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 80442FBDB4590E24907F7A96 /* InfoPlist.xcstrings */; };
+		5163A4FE2D8E2D0633F6C17D /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 80442FBDB4590E24907F7A96 /* InfoPlist.xcstrings */; };
 		5571FDC4D58310CD04ECC9CF /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = B95B65D9C3B96AC4E3A8EACA /* Yams */; };
+		738B039F07EC88062C5167B6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE3825063CE4E401684B4E0 /* SettingsView.swift */; };
 		74F2BD7C6BB0B4FF312BCE54 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B7B3EA40773A2A6CD78F90F6 /* Localizable.xcstrings */; };
 		751CF099E36EE75A255C86D3 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190B9D367E5AB8C9C00DC5B7 /* Models.swift */; };
 		7AB842E0EDC5A02C2ABF56F4 /* geosite-cn.srs in Resources */ = {isa = PBXBuildFile; fileRef = A8B951BF87445D6E4B732FB5 /* geosite-cn.srs */; };
+		805ACE329F15C4DDB750BF58 /* ConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3DC5CEE0A2EF57D32390F1 /* ConfigBuilder.swift */; };
+		8163FBE69C29CEA8D0187F7D /* geoip-cn.srs in Resources */ = {isa = PBXBuildFile; fileRef = 041B7906A6DEA995354ADE0D /* geoip-cn.srs */; };
+		82EDB6B45BF3EDD40E7B83D1 /* VPNController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C1175A12E275FB53945B3E /* VPNController.swift */; };
+		837485BB11316C8059AA966C /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C49EB1D623E48DA50EAF5F /* AppGroup.swift */; };
+		83A57FF6B078582A8915BE70 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C78EAF774B40CB841B18834 /* NetworkExtension.framework */; };
+		83F64AB5C4850ACD3F8F20D0 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C78EAF774B40CB841B18834 /* NetworkExtension.framework */; };
 		8B0086286DA7889C998745F3 /* ServersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11CBD57A202094F56E039DB /* ServersView.swift */; };
+		8CDC67B97079AA147C617AA0 /* Importer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF73CA97314FCF3B08DA6A4C /* Importer.swift */; };
 		8F3A7E41051233EF6D5D55CA /* ConfigBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E818E78F996CA40E1564F6 /* ConfigBuilderTests.swift */; };
 		925E7EB24145ACFF5CF53231 /* RulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFBA4723F9B6F4887883D6A3 /* RulesView.swift */; };
+		93479A986C3B9A41972C5BF8 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27ECB4D2E779B307A955763A /* Store.swift */; };
 		93EDF5C7BB70457F9024508C /* LinkParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14AF7C839C4B8EE6729B8250 /* LinkParser.swift */; };
 		9C02C692BEE218DCB0D427FB /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 07AE75AE3AFEE4541934BFE1 /* UIKit.framework */; };
+		9C5531BCC6D6406AC2AD0F34 /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = AFC8330FFC257F18AB831A1E /* Yams */; };
+		9D3DAAB8D15B80F864BEC418 /* Libbox.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0418D8671C82AF4712C43E83 /* Libbox.xcframework */; };
 		A1F0C0CFF59F37C0F0E30DD7 /* LinkParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07D2ABF5EBB9B7367220288 /* LinkParserTests.swift */; };
 		A2EF36D173F92733A25195B6 /* NetworkUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297FA4497A610F0557FE8187 /* NetworkUtil.swift */; };
 		A56035D196F49B4E9192EEB8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE3825063CE4E401684B4E0 /* SettingsView.swift */; };
 		AE7F3D9DF96882C8032ABCED /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C09C1FD6D20EC0EB0846F5 /* Language.swift */; };
 		B545C52213655AB5666AC47D /* VPNController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C1175A12E275FB53945B3E /* VPNController.swift */; };
+		B8CF5CF1CD91809C88B62FF2 /* RulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFBA4723F9B6F4887883D6A3 /* RulesView.swift */; };
+		C6466AA4E0BD2008CB0900A7 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83811DECCD8A72D22D0D7449 /* HomeView.swift */; };
 		C9BA8C32B1831A4E7DE5403A /* Country.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76EE79F32AEA247F44395780 /* Country.swift */; };
+		D2201296E3A532164CD13BB2 /* SkylarkMacTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 49E3D73127ECA323CE1E475D /* SkylarkMacTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D4E028D6E1EC26E296C07912 /* ConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3DC5CEE0A2EF57D32390F1 /* ConfigBuilder.swift */; };
 		D622FE3DC294CB08A75E08F7 /* geoip-cn.srs in Resources */ = {isa = PBXBuildFile; fileRef = 041B7906A6DEA995354ADE0D /* geoip-cn.srs */; };
+		D70CD3AD0BAFF0D031F33594 /* NetworkUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297FA4497A610F0557FE8187 /* NetworkUtil.swift */; };
 		DBEAA7FC394912C174363548 /* SkylarkTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8F10EFA8F5829E63913D87C7 /* SkylarkTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DDF1A9C28308E770C39AF01B /* SkylarkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC3B17D37191944E34C6EBD /* SkylarkApp.swift */; };
+		E29FD6843F295037BB497268 /* LinkParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07D2ABF5EBB9B7367220288 /* LinkParserTests.swift */; };
 		EED482DCE770D4F3BFB62C6C /* Importer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF73CA97314FCF3B08DA6A4C /* Importer.swift */; };
+		F254BA0F9423795D506B517A /* QRScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC5F9A6816E2A8CC019211F /* QRScanner.swift */; };
 		F7D25E05A1709516FEE2DA1C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83811DECCD8A72D22D0D7449 /* HomeView.swift */; };
+		FDED2A32DAC854498EEB4DF4 /* Country.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76EE79F32AEA247F44395780 /* Country.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		02F73D564177EC68D824DF34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1BC54F361187DFB63F8448F0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BF35B2B144ADD353DED666AF;
+			remoteInfo = SkylarkMacTunnel;
+		};
 		5EA383AEF30177033B8515E0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1BC54F361187DFB63F8448F0 /* Project object */;
@@ -56,9 +94,27 @@
 			remoteGlobalIDString = C7EB8C13AA4128CE11651A9B;
 			remoteInfo = Skylark;
 		};
+		F9E4CD90C98E4722646CEBC8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1BC54F361187DFB63F8448F0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 227C8E9D2F76D0ACEF3BC2C2;
+			remoteInfo = SkylarkMac;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		7161C79EAB1BEA2E097E934A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D2201296E3A532164CD13BB2 /* SkylarkMacTunnel.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F70D5F5C548C7053A80A578B /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -84,8 +140,10 @@
 		1EFBB1D1780F8D22351B148F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		27ECB4D2E779B307A955763A /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		297FA4497A610F0557FE8187 /* NetworkUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkUtil.swift; sourceTree = "<group>"; };
+		3512AFECD3EDCE9FFF4B98F4 /* TunnelMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TunnelMac.entitlements; sourceTree = "<group>"; };
 		36C09C1FD6D20EC0EB0846F5 /* Language.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Language.swift; sourceTree = "<group>"; };
 		41ACDB93C9153F25141475A8 /* Tunnel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Tunnel.entitlements; sourceTree = "<group>"; };
+		49E3D73127ECA323CE1E475D /* SkylarkMacTunnel.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SkylarkMacTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		59C49EB1D623E48DA50EAF5F /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		63E818E78F996CA40E1564F6 /* ConfigBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigBuilderTests.swift; sourceTree = "<group>"; };
 		6C78EAF774B40CB841B18834 /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
@@ -96,13 +154,18 @@
 		83811DECCD8A72D22D0D7449 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		86C1175A12E275FB53945B3E /* VPNController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNController.swift; sourceTree = "<group>"; };
 		8F10EFA8F5829E63913D87C7 /* SkylarkTunnel.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SkylarkTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9507AC5BF6174DA2B47888DE /* SkylarkMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SkylarkMac.entitlements; sourceTree = "<group>"; };
 		A11CBD57A202094F56E039DB /* ServersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServersView.swift; sourceTree = "<group>"; };
 		A63524B3AE4E8733BB510258 /* Skylark.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Skylark.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A707A1BB341D510CFC837BFD /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-macOS.plist"; sourceTree = "<group>"; };
 		A8B951BF87445D6E4B732FB5 /* geosite-cn.srs */ = {isa = PBXFileReference; path = "geosite-cn.srs"; sourceTree = "<group>"; };
 		AAC3B17D37191944E34C6EBD /* SkylarkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkylarkApp.swift; sourceTree = "<group>"; };
+		AF6576F1F2D089297AA0E57D /* SkylarkMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SkylarkMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7B3EA40773A2A6CD78F90F6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C16D126FFCB487D3F2B409F6 /* SkylarkTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SkylarkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2A5F82728D8D24934DDAC4A /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-macOS.plist"; sourceTree = "<group>"; };
 		C516EA2057490FD7F699012F /* Skylark.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Skylark.entitlements; sourceTree = "<group>"; };
+		CE270DC3CA03F1F2A9AC8B11 /* SkylarkMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SkylarkMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CEE3825063CE4E401684B4E0 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		CFBA4723F9B6F4887883D6A3 /* RulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesView.swift; sourceTree = "<group>"; };
 		D07D2ABF5EBB9B7367220288 /* LinkParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkParserTests.swift; sourceTree = "<group>"; };
@@ -110,6 +173,25 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		50BA7F81D1316DB04218528F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9D3DAAB8D15B80F864BEC418 /* Libbox.xcframework in Frameworks */,
+				83A57FF6B078582A8915BE70 /* NetworkExtension.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54926E32C81D7E2B6F729A7B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				24A26AA912C2DEE3D0A0FC50 /* Libbox.xcframework in Frameworks */,
+				9C5531BCC6D6406AC2AD0F34 /* Yams in Frameworks */,
+				83F64AB5C4850ACD3F8F20D0 /* NetworkExtension.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9D28D12D9BF412E05002C462 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -137,6 +219,9 @@
 			isa = PBXGroup;
 			children = (
 				A63524B3AE4E8733BB510258 /* Skylark.app */,
+				CE270DC3CA03F1F2A9AC8B11 /* SkylarkMac.app */,
+				AF6576F1F2D089297AA0E57D /* SkylarkMacTests.xctest */,
+				49E3D73127ECA323CE1E475D /* SkylarkMacTunnel.appex */,
 				C16D126FFCB487D3F2B409F6 /* SkylarkTests.xctest */,
 				8F10EFA8F5829E63913D87C7 /* SkylarkTunnel.appex */,
 			);
@@ -150,6 +235,7 @@
 				7D3DC5CEE0A2EF57D32390F1 /* ConfigBuilder.swift */,
 				76EE79F32AEA247F44395780 /* Country.swift */,
 				FF73CA97314FCF3B08DA6A4C /* Importer.swift */,
+				C2A5F82728D8D24934DDAC4A /* Info-macOS.plist */,
 				025A48F81F780B96ED478EEE /* Info.plist */,
 				80442FBDB4590E24907F7A96 /* InfoPlist.xcstrings */,
 				36C09C1FD6D20EC0EB0846F5 /* Language.swift */,
@@ -159,6 +245,7 @@
 				297FA4497A610F0557FE8187 /* NetworkUtil.swift */,
 				C516EA2057490FD7F699012F /* Skylark.entitlements */,
 				AAC3B17D37191944E34C6EBD /* SkylarkApp.swift */,
+				9507AC5BF6174DA2B47888DE /* SkylarkMac.entitlements */,
 				27ECB4D2E779B307A955763A /* Store.swift */,
 				86C1175A12E275FB53945B3E /* VPNController.swift */,
 				476B00E983669E7E86D3B49F /* Resources */,
@@ -199,9 +286,11 @@
 		530D9905C0E6A5F4B476C928 /* Tunnel */ = {
 			isa = PBXGroup;
 			children = (
+				A707A1BB341D510CFC837BFD /* Info-macOS.plist */,
 				1EFBB1D1780F8D22351B148F /* Info.plist */,
 				71AA9B38C6E4E38B519A1C14 /* PacketTunnelProvider.swift */,
 				41ACDB93C9153F25141475A8 /* Tunnel.entitlements */,
+				3512AFECD3EDCE9FFF4B98F4 /* TunnelMac.entitlements */,
 			);
 			path = Tunnel;
 			sourceTree = "<group>";
@@ -240,6 +329,64 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		1DB304BC26CB3FA502A374FE /* SkylarkMacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E23E30FCF5381160FF01640D /* Build configuration list for PBXNativeTarget "SkylarkMacTests" */;
+			buildPhases = (
+				22443C66D86DE9BD3FC3F988 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				383524B512F48501A2667211 /* PBXTargetDependency */,
+			);
+			name = SkylarkMacTests;
+			packageProductDependencies = (
+			);
+			productName = SkylarkMacTests;
+			productReference = AF6576F1F2D089297AA0E57D /* SkylarkMacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		227C8E9D2F76D0ACEF3BC2C2 /* SkylarkMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8C9F448F7CD81B2D93201679 /* Build configuration list for PBXNativeTarget "SkylarkMac" */;
+			buildPhases = (
+				B475B192495470F935004805 /* Sources */,
+				2FB626F221CFFA14F7B79515 /* Resources */,
+				54926E32C81D7E2B6F729A7B /* Frameworks */,
+				7161C79EAB1BEA2E097E934A /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				19B4F001EAD9EB43751FEC31 /* PBXTargetDependency */,
+			);
+			name = SkylarkMac;
+			packageProductDependencies = (
+				AFC8330FFC257F18AB831A1E /* Yams */,
+			);
+			productName = SkylarkMac;
+			productReference = CE270DC3CA03F1F2A9AC8B11 /* SkylarkMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BF35B2B144ADD353DED666AF /* SkylarkMacTunnel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1BF1926FCAEE954351975761 /* Build configuration list for PBXNativeTarget "SkylarkMacTunnel" */;
+			buildPhases = (
+				3548E3410587332F135F424D /* Sources */,
+				50BA7F81D1316DB04218528F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SkylarkMacTunnel;
+			packageProductDependencies = (
+			);
+			productName = SkylarkMacTunnel;
+			productReference = 49E3D73127ECA323CE1E475D /* SkylarkMacTunnel.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		C2C3A1E717983409C80C1B8F /* SkylarkTunnel */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 023BEDBB503F6118AE2885E6 /* Build configuration list for PBXNativeTarget "SkylarkTunnel" */;
@@ -307,6 +454,18 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					1DB304BC26CB3FA502A374FE = {
+						DevelopmentTeam = 9VR66834PF;
+						ProvisioningStyle = Automatic;
+					};
+					227C8E9D2F76D0ACEF3BC2C2 = {
+						DevelopmentTeam = 9VR66834PF;
+						ProvisioningStyle = Automatic;
+					};
+					BF35B2B144ADD353DED666AF = {
+						DevelopmentTeam = 9VR66834PF;
+						ProvisioningStyle = Automatic;
+					};
 					C2C3A1E717983409C80C1B8F = {
 						DevelopmentTeam = 9VR66834PF;
 						ProvisioningStyle = Automatic;
@@ -342,12 +501,27 @@
 			targets = (
 				C7EB8C13AA4128CE11651A9B /* Skylark */,
 				C2C3A1E717983409C80C1B8F /* SkylarkTunnel */,
+				227C8E9D2F76D0ACEF3BC2C2 /* SkylarkMac */,
+				BF35B2B144ADD353DED666AF /* SkylarkMacTunnel */,
+				1DB304BC26CB3FA502A374FE /* SkylarkMacTests */,
 				C73566AB1C53AE4A240BDB66 /* SkylarkTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2FB626F221CFFA14F7B79515 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06B1F98132E55BF8BC0E09AB /* Assets.xcassets in Resources */,
+				5163A4FE2D8E2D0633F6C17D /* InfoPlist.xcstrings in Resources */,
+				1263FC001F12676B67BD718E /* Localizable.xcstrings in Resources */,
+				8163FBE69C29CEA8D0187F7D /* geoip-cn.srs in Resources */,
+				34A53E9DB8E8FE4630861E29 /* geosite-cn.srs in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ED5CB9DC52A61B2CFB188729 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -363,6 +537,24 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		22443C66D86DE9BD3FC3F988 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36095FD80B679D82079C0CC8 /* ConfigBuilderTests.swift in Sources */,
+				E29FD6843F295037BB497268 /* LinkParserTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3548E3410587332F135F424D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				837485BB11316C8059AA966C /* AppGroup.swift in Sources */,
+				434625DB92446B64F862DBC2 /* PacketTunnelProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6464FA88AFA9FB35E3C1470F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -395,6 +587,29 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B475B192495470F935004805 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3F7BFC1E484C6DFB2A447826 /* AppGroup.swift in Sources */,
+				805ACE329F15C4DDB750BF58 /* ConfigBuilder.swift in Sources */,
+				FDED2A32DAC854498EEB4DF4 /* Country.swift in Sources */,
+				C6466AA4E0BD2008CB0900A7 /* HomeView.swift in Sources */,
+				8CDC67B97079AA147C617AA0 /* Importer.swift in Sources */,
+				3804EA18400D35EE2F67E0CA /* Language.swift in Sources */,
+				029B75702FDA76C9D41AA935 /* LinkParser.swift in Sources */,
+				427A69B561E3EDEACF9B2316 /* Models.swift in Sources */,
+				D70CD3AD0BAFF0D031F33594 /* NetworkUtil.swift in Sources */,
+				F254BA0F9423795D506B517A /* QRScanner.swift in Sources */,
+				B8CF5CF1CD91809C88B62FF2 /* RulesView.swift in Sources */,
+				05FF506EE77DE989B4BDA3FB /* ServersView.swift in Sources */,
+				738B039F07EC88062C5167B6 /* SettingsView.swift in Sources */,
+				4D4957775D1A22BB744B70C5 /* SkylarkApp.swift in Sources */,
+				93479A986C3B9A41972C5BF8 /* Store.swift in Sources */,
+				82EDB6B45BF3EDD40E7B83D1 /* VPNController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B4DC0A6F4EC9004FF15FC2A5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -407,6 +622,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		19B4F001EAD9EB43751FEC31 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BF35B2B144ADD353DED666AF /* SkylarkMacTunnel */;
+			targetProxy = 02F73D564177EC68D824DF34 /* PBXContainerItemProxy */;
+		};
+		383524B512F48501A2667211 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 227C8E9D2F76D0ACEF3BC2C2 /* SkylarkMac */;
+			targetProxy = F9E4CD90C98E4722646CEBC8 /* PBXContainerItemProxy */;
+		};
 		C21D14A546E8DD1658B23B4D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = C7EB8C13AA4128CE11651A9B /* Skylark */;
@@ -439,7 +664,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark;
 				SDKROOT = iphoneos;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -487,6 +712,84 @@
 			};
 			name = Debug;
 		};
+		5C018A594B82E825BCBB1F56 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark.mactests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Skylark.app/Contents/MacOS/Skylark";
+			};
+			name = Debug;
+		};
+		7B981AFCDCE3D974E42C003E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Tunnel/TunnelMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "Tunnel/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark.tunnel;
+				PRODUCT_NAME = SkylarkTunnel;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		7EA0D04DED6860D0FA5EE2C5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark.mactests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Skylark.app/Contents/MacOS/Skylark";
+			};
+			name = Release;
+		};
+		B6B78055C61CF1A569674D5C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Tunnel/TunnelMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "Tunnel/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark.tunnel;
+				PRODUCT_NAME = SkylarkTunnel;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 		C35D9A3F2DAE7296299BEBB6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -503,6 +806,30 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Skylark.app/Skylark";
 			};
 			name = Debug;
+		};
+		C3ABD6606C1DBF4BB353E4FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Skylark/SkylarkMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "Skylark/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark;
+				PRODUCT_NAME = Skylark;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
 		};
 		C987C806450B4F747FD9BF79 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -539,7 +866,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 9VR66834PF;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -560,7 +887,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 1.0.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -568,7 +896,6 @@
 					"-lresolv",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -610,7 +937,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9VR66834PF;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -625,19 +952,43 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 1.0.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
 					"-lresolv",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
+		};
+		F33192538F3514ADE80D8007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Skylark/SkylarkMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "Skylark/Info-macOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark;
+				PRODUCT_NAME = Skylark;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
 		};
 		FBFF7267C466AE56CECFD568 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -675,7 +1026,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lihaila.skylark;
 				SDKROOT = iphoneos;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -693,11 +1044,29 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		1BF1926FCAEE954351975761 /* Build configuration list for PBXNativeTarget "SkylarkMacTunnel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B981AFCDCE3D974E42C003E /* Debug */,
+				B6B78055C61CF1A569674D5C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		781C76556FAB3C6B3CE3FCB0 /* Build configuration list for PBXNativeTarget "SkylarkTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				C35D9A3F2DAE7296299BEBB6 /* Debug */,
 				FBFF7267C466AE56CECFD568 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8C9F448F7CD81B2D93201679 /* Build configuration list for PBXNativeTarget "SkylarkMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F33192538F3514ADE80D8007 /* Debug */,
+				C3ABD6606C1DBF4BB353E4FA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -720,6 +1089,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		E23E30FCF5381160FF01640D /* Build configuration list for PBXNativeTarget "SkylarkMacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C018A594B82E825BCBB1F56 /* Debug */,
+				7EA0D04DED6860D0FA5EE2C5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -734,6 +1112,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		AFC8330FFC257F18AB831A1E /* Yams */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6BF2849ECC604770F214C2CB /* XCRemoteSwiftPackageReference "Yams" */;
+			productName = Yams;
+		};
 		B95B65D9C3B96AC4E3A8EACA /* Yams */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6BF2849ECC604770F214C2CB /* XCRemoteSwiftPackageReference "Yams" */;

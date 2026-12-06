@@ -76,22 +76,19 @@ fun RulesScreen(modifier: Modifier = Modifier) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Card(colors = cardColors) {
-                    val home = Country.effective(context, state.settings)
+                    val home = Country.normalized(state.settings.homeCountry)
                     ListItem(
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable { pickingCountry = true },
-                        headlineContent = { Text(stringResource(R.string.rule_bypass_home, Country.displayName(home))) },
+                        headlineContent = { Text(stringResource(R.string.choose_country)) },
                         supportingContent = { Text(stringResource(R.string.rule_bypass_home_desc)) },
                         trailingContent = {
-                            Switch(state.settings.bypassHome, { v ->
-                                AppStore.setSettings { it.copy(bypassHome = v) }
-                                if (v) scope.launch { Country.ensureGeoip(context, home); VpnState.reload(context) } else VpnState.reload(context)
-                            })
+                            Text(
+                                if (home.isEmpty()) stringResource(R.string.country_off) else Country.displayName(home),
+                                color = MaterialTheme.colorScheme.outline,
+                            )
                         },
                     )
-                    ToggleRow(stringResource(R.string.rule_bypass_cn), stringResource(R.string.rule_bypass_cn_desc), state.settings.bypassChina) { v ->
-                        AppStore.setSettings { it.copy(bypassChina = v) }; VpnState.reload(context)
-                    }
                     if (com.lihaila.skylark.BuildConfig.AD_BLOCK) {
                         ToggleRow(stringResource(R.string.rule_block_ads), stringResource(R.string.rule_block_ads_desc), state.settings.blockAds) { v ->
                             AppStore.setSettings { it.copy(blockAds = v) }; VpnState.reload(context)
@@ -126,10 +123,13 @@ fun RulesScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    if (pickingCountry) CountryDialog(state.settings.homeCountry, Country.detect(context), onDismiss = { pickingCountry = false }) { code ->
+    if (pickingCountry) CountryDialog(Country.normalized(state.settings.homeCountry), onDismiss = { pickingCountry = false }) { code ->
         pickingCountry = false
-        AppStore.setSettings { it.copy(homeCountry = code, bypassHome = true) }
-        scope.launch { Country.ensureGeoip(context, Country.effective(context, AppStore.state.value.settings)); VpnState.reload(context) }
+        AppStore.setSettings { it.copy(homeCountry = code) }
+        scope.launch {
+            if (code.isNotEmpty() && code != "CN") Country.ensureGeoip(context, code)
+            VpnState.reload(context)
+        }
     }
     if (adding) AddRuleDialog(onDismiss = { adding = false }) { AppStore.addRule(it); adding = false; VpnState.reload(context) }
 }
@@ -196,9 +196,9 @@ private fun AddRuleDialog(onDismiss: () -> Unit, onAdd: (Rule) -> Unit) {
     )
 }
 
-/** Searchable list of every country/region, names shown in the app's language. "" = automatic. */
+/** Searchable list of every country/region, names shown in the app's language. "" = off. */
 @Composable
-private fun CountryDialog(current: String, detected: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+private fun CountryDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     var query by remember { mutableStateOf("") }
     val locale = Locale.getDefault()
     val all = remember(locale) {
@@ -213,7 +213,7 @@ private fun CountryDialog(current: String, detected: String, onDismiss: () -> Un
                 OutlinedTextField(query, { query = it }, singleLine = true, placeholder = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth())
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     item {
-                        CountryRow(stringResource(R.string.country_auto, Country.displayName(detected, locale)), current.isBlank()) { onPick("") }
+                        CountryRow(stringResource(R.string.country_off), current.isBlank()) { onPick("") }
                     }
                     items(list, key = { it.first }) { (code, name) -> CountryRow(name, current == code) { onPick(code) } }
                 }

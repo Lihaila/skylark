@@ -11,7 +11,7 @@ Skylark is a client only. It includes no servers, so you need a server or subscr
 | Platform | Stack | Source |
 | --- | --- | --- |
 | Android 8.0+ | Kotlin | [`app/`](app) |
-| iPhone and iPad (iOS 16+), Apple Silicon Macs | Swift, Network Extension | [`ios/`](ios) |
+| iPhone, iPad (iOS 16+) and Mac (macOS 13+) | Swift, Network Extension | [`ios/`](ios) |
 | Windows x64 | Go, Wails | [`windows/`](windows) |
 | Linux x64 and arm64 | Go, Wails | [`windows/`](windows) |
 
@@ -28,7 +28,7 @@ Skylark is not available in mainland China or France.
 - **Add servers quickly:** share link, QR code, subscription URL or manual entry
 - **Protocols:** Shadowsocks, VMess, VLESS (with Reality and XTLS Vision), Trojan, Hysteria2, TUIC, AnyTLS and SOCKS5
 - **Subscription formats:** base64 link lists, Clash YAML and sing-box JSON
-- **Smart mode:** sites in your own country connect directly and everything else uses the proxy, with Global and Direct one tap away
+- **Smart mode:** optionally send sites in a chosen country direct while everything else uses the proxy, with Global and Direct one tap away
 - **Your own rules:** match by domain, keyword, IP range or country, then Proxy, Direct or Block
 - **Per-app proxy:** all apps, all except some, or only the ones you pick
 - **Speed test:** see each server's latency and pick the fastest

@@ -135,8 +135,14 @@ fun HomeScreen(actions: AppActions, onOpenServers: () -> Unit, modifier: Modifie
                     }
                 }
                 Spacer(Modifier.height(8.dp))
+                val home = com.lihaila.skylark.core.Country.normalized(state.settings.homeCountry)
                 Text(
-                    stringResource(when (state.mode) { Mode.RULE -> R.string.mode_rule_desc; Mode.GLOBAL -> R.string.mode_global_desc; Mode.DIRECT -> R.string.mode_direct_desc }),
+                    when (state.mode) {
+                        Mode.RULE -> if (home.isEmpty()) stringResource(R.string.mode_rule_desc_none)
+                        else stringResource(R.string.mode_rule_desc, com.lihaila.skylark.core.Country.displayName(home))
+                        Mode.GLOBAL -> stringResource(R.string.mode_global_desc)
+                        Mode.DIRECT -> stringResource(R.string.mode_direct_desc)
+                    },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline,
                 )
             }

@@ -19,11 +19,11 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 		mode = ModeDirect
 	}
 	usingRules := mode == ModeRule
-	// In mainland China, "my country" is exactly what the bundled China lists cover.
-	homeIsChina := home == "CN"
-	bypassChina := s.BypassChina || (s.BypassHome && homeIsChina)
+	home = NormalizeCountry(home)
+	// For mainland China, use the bundled China geosite and geoip lists.
+	bypassChina := home == "CN"
 	homeGeoip := ""
-	if s.BypassHome && home != "" && !homeIsChina {
+	if home != "" && !bypassChina {
 		if f := GeoipFile(rulesDir, home); fileExists(f) {
 			homeGeoip = f
 		}
@@ -126,7 +126,7 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 				dnsRules = append(dnsRules, d)
 			}
 		}
-		if s.BypassHome && home != "" && !homeIsChina {
+		if home != "" && !bypassChina {
 			tld := []string{"." + CCTLD(home)}
 			rules = append(rules, obj{"domain_suffix": tld, "outbound": "direct"})
 			if homeGeoip != "" {

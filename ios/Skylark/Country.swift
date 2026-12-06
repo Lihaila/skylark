@@ -1,17 +1,16 @@
 import Foundation
 
-/// The user's home country/region, used so Smart mode sends local sites direct.
+/// Optional direct-routing country/region for Smart mode. Only uses the user's explicit selection.
 enum Country {
-    /// iOS no longer exposes the SIM country to apps, so this is the device's region setting.
-    static func detect() -> String {
-        let code = Locale.current.region?.identifier ?? ""
-        return code.count == 2 ? code.uppercased() : ""
+    /// Normalizes a 2-letter ISO country code, returning "" if unset or invalid.
+    static func normalized(_ code: String) -> String {
+        let s = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return s.count == 2 && s.allSatisfy(\.isASCII) && s.allSatisfy(\.isLetter) ? s : ""
     }
 
-    static func effective(_ s: Settings) -> String { s.homeCountry.isEmpty ? detect() : s.homeCountry }
-
     static func displayName(_ code: String) -> String {
-        code.isEmpty ? "?" : (LanguageSettings.resolvedLocale.localizedString(forRegionCode: code) ?? code)
+        let c = normalized(code)
+        return c.isEmpty ? String(localized: "Off", bundle: .app) : (LanguageSettings.resolvedLocale.localizedString(forRegionCode: c) ?? c)
     }
 
     /// Country-code top-level domain: almost always the ISO code.

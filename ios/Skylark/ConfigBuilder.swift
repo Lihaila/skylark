@@ -24,12 +24,11 @@ enum ConfigBuilder {
         let s = state.settings
         let mode: Mode = node == nil ? .direct : state.mode
         let usingRules = mode == .rule
-        let home = Country.effective(s)
-        // In mainland China, "my country" is exactly what the bundled China lists cover.
-        let homeIsChina = home == "CN"
-        let bypassChina = s.bypassChina || (s.bypassHome && homeIsChina)
+        let home = Country.normalized(s.homeCountry)
+        // For mainland China, use the bundled China geosite and geoip lists.
+        let bypassChina = home == "CN"
         let homeGeoip: URL? = {
-            guard s.bypassHome, !home.isEmpty, !homeIsChina else { return nil }
+            guard !home.isEmpty, !bypassChina else { return nil }
             let f = Country.geoipFile(home)
             return FileManager.default.fileExists(atPath: f.path) ? f : nil
         }()
@@ -87,7 +86,7 @@ enum ConfigBuilder {
                     dnsRules.append(d)
                 }
             }
-            if s.bypassHome, !home.isEmpty, !homeIsChina {
+            if !home.isEmpty, !bypassChina {
                 let tld = ["." + Country.ccTld(home)]
                 rules.append(["domain_suffix": tld, "outbound": "direct"])
                 if homeGeoip != nil { rules.append(["rule_set": "geoip-home", "outbound": "direct"]) }
@@ -112,7 +111,11 @@ enum ConfigBuilder {
         var address = ["172.19.0.1/30"]
         if s.ipv6 { address.append("fdfe:dcba:9876::1/126") }
         // macOS tunnels max out far below the 9000 bytes iPhone and iPad accept.
+        #if os(macOS)
+        let mtu = 1500
+        #else
         let mtu = ProcessInfo.processInfo.isiOSAppOnMac ? 1500 : 9000
+        #endif
         let tun: JSON = ["type": "tun", "tag": "tun-in", "address": address, "mtu": mtu,
                          "auto_route": true, "strict_route": true, "stack": "gvisor"]
 

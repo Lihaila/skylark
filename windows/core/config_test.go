@@ -72,8 +72,16 @@ func TestUnitedKingdomUsesUkDomain(t *testing.T) {
 	}
 }
 
-func TestChinaBypassAddsBundledRuleSets(t *testing.T) {
-	c := build(t, func(s *AppState) { s.Settings.BypassChina = true })
+func TestDefaultHasNoCountryBypass(t *testing.T) {
+	c := build(t, func(s *AppState) { s.Settings.HomeCountry = "" })
+	eq(t, route(c)["final"], "proxy")
+	if hasRule(c, func(r map[string]any) bool { return r["domain_suffix"] != nil || r["rule_set"] != nil }) >= 0 {
+		t.Error("empty direct country must not add country rules")
+	}
+}
+
+func TestChinaDirectCountryAddsBundledRuleSets(t *testing.T) {
+	c := build(t, func(s *AppState) { s.Settings.HomeCountry = "CN" })
 	tags := map[string]bool{}
 	for _, x := range route(c)["rule_set"].([]any) {
 		tags[m(x)["tag"].(string)] = true
@@ -81,6 +89,25 @@ func TestChinaBypassAddsBundledRuleSets(t *testing.T) {
 	if !tags["geosite-cn"] || !tags["geoip-cn"] {
 		t.Error("missing China rule sets")
 	}
+	if hasRule(c, func(r map[string]any) bool { return reflect.DeepEqual(strs(r["domain_suffix"]), []string{".cn"}) }) >= 0 {
+		t.Error("CN should use bundled geosite/geoip instead of .cn suffix")
+	}
+}
+
+func TestLegacySettingsMigration(t *testing.T) {
+	var s1, s2, s3 Settings
+	if err := json.Unmarshal([]byte(`{"bypassHome":false,"bypassChina":true,"homeCountry":""}`), &s1); err != nil {
+		t.Fatal(err)
+	}
+	eq(t, s1.HomeCountry, "CN")
+	if err := json.Unmarshal([]byte(`{"bypassHome":false,"bypassChina":false,"homeCountry":"US"}`), &s2); err != nil {
+		t.Fatal(err)
+	}
+	eq(t, s2.HomeCountry, "")
+	if err := json.Unmarshal([]byte(`{"bypassHome":true,"bypassChina":false,"homeCountry":""}`), &s3); err != nil {
+		t.Fatal(err)
+	}
+	eq(t, s3.HomeCountry, "")
 }
 
 func TestGlobalModeHasNoCountryRules(t *testing.T) {

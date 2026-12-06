@@ -70,11 +70,8 @@ data class Rule(
 enum class PerAppMode { OFF, BYPASS, ONLY }
 
 data class Settings(
-    /** Smart mode sends sites in the user's own country direct. */
-    val bypassHome: Boolean = true,
-    /** ISO country code; blank means auto-detect. */
+    /** ISO country code for Smart mode direct routing; blank means off (no country bypass). */
     val homeCountry: String = "",
-    val bypassChina: Boolean = false,
     val blockAds: Boolean = true,
     val ipv6: Boolean = false,
     val perAppMode: PerAppMode = PerAppMode.OFF,
@@ -83,8 +80,8 @@ data class Settings(
     val directDns: String = "1.1.1.1",
 ) {
     fun toJson() = JSONObject()
-        .put("bypassHome", bypassHome).put("homeCountry", homeCountry)
-        .put("bypassChina", bypassChina).put("blockAds", blockAds).put("ipv6", ipv6)
+        .put("homeCountry", homeCountry)
+        .put("blockAds", blockAds).put("ipv6", ipv6)
         .put("perAppMode", perAppMode.name).put("perAppPackages", JSONArray(perAppPackages.toList()))
         .put("remoteDns", remoteDns).put("directDns", directDns)
 
@@ -92,10 +89,17 @@ data class Settings(
         fun fromJson(o: JSONObject?): Settings {
             if (o == null) return Settings()
             val pkgs = o.optJSONArray("perAppPackages")
+            val rawHome = com.lihaila.skylark.core.Country.normalized(o.optString("homeCountry", ""))
+            val hasLegacyBypassHome = o.has("bypassHome")
+            val legacyBypassHome = o.optBoolean("bypassHome", true)
+            val legacyBypassChina = o.optBoolean("bypassChina", false)
+            val home = when {
+                rawHome.isNotEmpty() -> if (hasLegacyBypassHome && !legacyBypassHome) (if (legacyBypassChina) "CN" else "") else rawHome
+                legacyBypassChina -> "CN"
+                else -> ""
+            }
             return Settings(
-                bypassHome = o.optBoolean("bypassHome", true),
-                homeCountry = o.optString("homeCountry", ""),
-                bypassChina = o.optBoolean("bypassChina", false),
+                homeCountry = home,
                 blockAds = o.optBoolean("blockAds", true),
                 ipv6 = o.optBoolean("ipv6", false),
                 perAppMode = runCatching { PerAppMode.valueOf(o.optString("perAppMode")) }.getOrDefault(PerAppMode.OFF),

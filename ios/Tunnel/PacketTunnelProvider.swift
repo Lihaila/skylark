@@ -28,8 +28,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 o.tempPath = AppGroup.tempDir.path
                 o.logMaxLines = 300
                 o.crashReportSource = "tunnel"
+                #if os(iOS)
                 // Keeps the engine inside the extension's memory budget (~50 MB on iOS).
                 o.oomKillerEnabled = true
+                #endif
                 var err: NSError?
                 LibboxSetup(o, &err)
                 if let err { throw err }
@@ -102,10 +104,21 @@ final class TunnelPlatform: NSObject, LibboxPlatformInterfaceProtocol, LibboxCom
 
     func openTun(_ options: (any LibboxTunOptionsProtocol)?, ret0_: UnsafeMutablePointer<Int32>?) throws {
         guard let options, let ret0_, let provider else { throw TunnelError("missing tunnel options") }
-        let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
+        let remote: String = {
+            if let host = provider.protocolConfiguration.serverAddress,
+               IPv4Address(host) != nil || IPv6Address(host) != nil {
+                return host
+            }
+            return "198.18.0.1"
+        }()
+        let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: remote)
         if options.getAutoRoute() {
             // macOS tunnels reject the 9000-byte MTU that iPhone and iPad accept.
+            #if os(macOS)
+            let mtu = min(options.getMTU(), 1500)
+            #else
             let mtu = ProcessInfo.processInfo.isiOSAppOnMac ? min(options.getMTU(), 1500) : options.getMTU()
+            #endif
             settings.mtu = NSNumber(value: mtu)
 
             var dns: [String] = []
@@ -147,10 +160,6 @@ final class TunnelPlatform: NSObject, LibboxPlatformInterfaceProtocol, LibboxCom
         if let applyError { throw applyError }
 
         // The utun file descriptor the system created for this tunnel.
-        if let fd = provider.packetFlow.value(forKeyPath: "socket.fileDescriptor") as? Int32 {
-            ret0_.pointee = fd
-            return
-        }
         let fd = LibboxGetTunnelFileDescriptor()
         guard fd != -1 else { throw TunnelError("could not find the tunnel file descriptor") }
         ret0_.pointee = fd

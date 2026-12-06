@@ -1,6 +1,18 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ · %lld": {
+      "shouldTranslate": false
+    },
+    "%@/s": {
+      "shouldTranslate": false
+    },
+    "%lld ms": {
+      "shouldTranslate": false
+    },
+    "1.1.1.1": {
+      "shouldTranslate": false
+    },
     "About": {
       "localizations": {
         "zh-Hans": {
@@ -45,6 +57,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "新增"
+          }
+        }
+      }
+    },
+    "Add a VPN server first": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先添加 VPN 节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先新增 VPN 節點"
+          }
+        }
+      }
+    },
+    "Add a VPN server to get started": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加 VPN 节点开始使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增 VPN 節點開始使用"
           }
         }
       }
@@ -273,6 +317,22 @@
         }
       }
     },
+    "Closing the window keeps Skylark running in the menu bar.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭窗口后，云雀会留在顶部菜单栏继续运行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉視窗後，雲雀會留在頂部選單列繼續運作。"
+          }
+        }
+      }
+    },
     "Connect": {
       "localizations": {
         "zh-Hans": {
@@ -305,6 +365,22 @@
         }
       }
     },
+    "Connecting VPN…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接 VPN…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在連線 VPN…"
+          }
+        }
+      }
+    },
     "Connecting…": {
       "localizations": {
         "zh-Hans": {
@@ -317,6 +393,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在連線…"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
           }
         }
       }
@@ -401,6 +493,25 @@
         }
       }
     },
+    "Custom rules apply, everything else uses the VPN. Choose a direct country in Rules if needed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按自定义规则分流，其余走 VPN。可在「规则」中设置直连国家。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依自訂規則分流，其餘走 VPN。可在「規則」中設定直連國家。"
+          }
+        }
+      }
+    },
+    "DNS": {
+      "shouldTranslate": false
+    },
     "Delete": {
       "localizations": {
         "zh-Hans": {
@@ -449,6 +560,22 @@
         }
       }
     },
+    "Direct country": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直连国家或地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直連國家或地區"
+          }
+        }
+      }
+    },
     "Direct for %@": {
       "localizations": {
         "zh-Hans": {
@@ -477,6 +604,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "中斷連線"
+          }
+        }
+      }
+    },
+    "Disconnected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未連線"
+          }
+        }
+      }
+    },
+    "Disconnecting VPN…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在断开 VPN…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在中斷 VPN 連線…"
           }
         }
       }
@@ -529,6 +688,22 @@
         }
       }
     },
+    "Encrypted VPN Client": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密 VPN 客户端"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密 VPN 用戶端"
+          }
+        }
+      }
+    },
     "Encryption": {
       "localizations": {
         "zh-Hans": {
@@ -561,6 +736,22 @@
         }
       }
     },
+    "Everything goes through the VPN.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有流量都走 VPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有流量都走 VPN"
+          }
+        }
+      }
+    },
     "Everything goes through the proxy.": {
       "localizations": {
         "zh-Hans": {
@@ -573,6 +764,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "所有流量都走代理"
+          }
+        }
+      }
+    },
+    "Follow system": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟隨系統"
           }
         }
       }
@@ -637,6 +844,25 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host（選填）"
+          }
+        }
+      }
+    },
+    "IPv6": {
+      "shouldTranslate": false
+    },
+    "In Smart mode, sites in this country connect directly. Everything else uses the VPN.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能模式下，所选国家或地区的网站直连，其余流量走 VPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧模式下，所選國家或地區的網站直連，其餘流量走 VPN"
           }
         }
       }
@@ -817,6 +1043,22 @@
         }
       }
     },
+    "Nothing goes through the VPN.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有流量都不走 VPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有流量都不走 VPN"
+          }
+        }
+      }
+    },
     "Nothing goes through the proxy.": {
       "localizations": {
         "zh-Hans": {
@@ -829,6 +1071,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "所有流量都不走代理"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
+          }
+        }
+      }
+    },
+    "Open Skylark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开云雀"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟雲雀"
           }
         }
       }
@@ -941,6 +1215,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "代理 DNS（DoH 伺服器）"
+          }
+        }
+      }
+    },
+    "Quit Skylark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出云雀"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束雲雀"
           }
         }
       }
@@ -1089,6 +1379,38 @@
         }
       }
     },
+    "Sites in %@ connect directly, everything else uses the VPN.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@的网站直连，其余流量走 VPN。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@的網站直連，其餘流量走 VPN。"
+          }
+        }
+      }
+    },
+    "Sites in your country connect directly, everything else uses the VPN. Best for daily use.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所在国家或地区的网站直连，其他流量走 VPN，日常使用推荐"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所在國家或地區的網站直連，其他流量走 VPN，日常使用推薦"
+          }
+        }
+      }
+    },
     "Sites in your country connect directly, everything else uses the proxy. Best for daily use.": {
       "localizations": {
         "zh-Hans": {
@@ -1101,6 +1423,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "所在國家或地區的網站直連，其他走代理，日常使用推薦"
+          }
+        }
+      }
+    },
+    "Sites in your country or region bypass the VPN.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所在国家或地区的网站不走 VPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所在國家或地區的網站不走 VPN"
           }
         }
       }
@@ -1133,6 +1471,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "雲雀"
+          }
+        }
+      }
+    },
+    "Skylark creates an encrypted VPN tunnel to your own server. Copy a server link (ss://, vmess://, vless://, trojan://, hy2://…) or a subscription URL, then tap Paste.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云雀将通过加密 VPN 隧道连接你自己的服务器。复制节点链接（ss://、vmess://、vless://、trojan://、hy2:// 等）或订阅地址，然后点「从剪贴板粘贴」。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲雀將透過加密 VPN 通道連線至你自己的伺服器。複製節點連結（ss://、vmess://、vless://、trojan://、hy2:// 等）或訂閱網址，然後點「從剪貼簿貼上」。"
+          }
+        }
+      }
+    },
+    "Skylark uses Apple's VPN framework to establish an encrypted tunnel to the server you configure. Skylark collects no personal data, browsing history, or traffic logs — your servers and settings stay on your device.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云雀使用 Apple 的 VPN 框架，在你配置的服务器与设备之间建立加密隧道。云雀不收集任何个人数据、浏览记录或流量日志，你的节点和设置仅保存在本地设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲雀使用 Apple 的 VPN 框架，在你設定的伺服器與裝置之間建立加密通道。雲雀不收集任何個人資料、瀏覽紀錄或流量日誌，你的節點和設定僅儲存在本機裝置上。"
           }
         }
       }
@@ -1217,6 +1587,28 @@
         }
       }
     },
+    "Switch Server": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換節點"
+          }
+        }
+      }
+    },
+    "TCP": {
+      "shouldTranslate": false
+    },
+    "TLS": {
+      "shouldTranslate": false
+    },
     "Tap to connect": {
       "localizations": {
         "zh-Hans": {
@@ -1229,6 +1621,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "點擊連線"
+          }
+        }
+      }
+    },
+    "Tap to connect VPN": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击连接 VPN"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點擊連線 VPN"
           }
         }
       }
@@ -1377,6 +1785,73 @@
         }
       }
     },
+    "VPN": {
+      "shouldTranslate": false
+    },
+    "VPN Configuration & Privacy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 配置与隐私说明"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 設定與隱私說明"
+          }
+        }
+      }
+    },
+    "VPN Connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已連線"
+          }
+        }
+      }
+    },
+    "VPN Connected · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已连接 · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN 已連線 · %@"
+          }
+        }
+      }
+    },
+    "VPN DNS (DoH server)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN DNS（DoH 服务器）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN DNS（DoH 伺服器）"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "zh-Hans": {
@@ -1392,6 +1867,9 @@
           }
         }
       }
+    },
+    "WS": {
+      "shouldTranslate": false
     },
     "e.g. 8.8.8.0/24": {
       "localizations": {
@@ -1425,51 +1903,8 @@
         }
       }
     },
-    "%@ · %lld": {
-      "shouldTranslate": false
-    },
-    "%@/s": {
-      "shouldTranslate": false
-    },
-    "%lld ms": {
-      "shouldTranslate": false
-    },
-    "1.1.1.1": {
-      "shouldTranslate": false
-    },
-    "DNS": {
-      "shouldTranslate": false
-    },
-    "IPv6": {
-      "shouldTranslate": false
-    },
-    "TCP": {
-      "shouldTranslate": false
-    },
-    "TLS": {
-      "shouldTranslate": false
-    },
-    "WS": {
-      "shouldTranslate": false
-    },
     "gRPC": {
       "shouldTranslate": false
-    },
-    "Follow system": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跟随系统"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跟隨系統"
-          }
-        }
-      }
     }
   },
   "version": "1.0"

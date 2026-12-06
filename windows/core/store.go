@@ -22,12 +22,7 @@ func OpenStore(dir string) *Store {
 		s.normalize()
 		return s
 	}
-	// First run: China bypass and the Alibaba DNS only make sense for people in mainland China.
 	s.state = DefaultState()
-	if DetectCountry() == "CN" {
-		s.state.Settings.BypassChina = true
-		s.state.Settings.DirectDNS = "223.5.5.5"
-	}
 	s.save()
 	return s
 }

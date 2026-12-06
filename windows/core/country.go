@@ -13,12 +13,18 @@ import (
 	"time"
 )
 
-// EffectiveCountry is the user's home country for Smart mode: the setting, else the system region.
-func EffectiveCountry(s Settings) string {
-	if s.HomeCountry != "" {
-		return strings.ToUpper(s.HomeCountry)
+// NormalizeCountry returns an uppercase 2-letter ISO code, or "" if unset/invalid.
+func NormalizeCountry(code string) string {
+	s := strings.ToUpper(strings.TrimSpace(code))
+	if len(s) == 2 && s[0] >= 'A' && s[0] <= 'Z' && s[1] >= 'A' && s[1] <= 'Z' {
+		return s
 	}
-	return DetectCountry()
+	return ""
+}
+
+// EffectiveCountry is the user's explicitly selected direct country for Smart mode ("" = off).
+func EffectiveCountry(s Settings) string {
+	return NormalizeCountry(s.HomeCountry)
 }
 
 // CCTLD is the country-code top-level domain: almost always the ISO code.

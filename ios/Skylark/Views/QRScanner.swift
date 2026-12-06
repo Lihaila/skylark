@@ -1,3 +1,4 @@
+#if os(iOS)
 import AVFoundation
 import SwiftUI
 
@@ -84,3 +85,4 @@ final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsD
         onCode(code)
     }
 }
+#endif

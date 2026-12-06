@@ -36,6 +36,7 @@ final class VPNController: ObservableObject {
 
     var isOn: Bool { status == .connected }
     var isBusy: Bool { [.connecting, .disconnecting, .reasserting].contains(status) }
+    var hasProfile: Bool { manager != nil }
 
     func load() async {
         let managers = (try? await NETunnelProviderManager.loadAllFromPreferences()) ?? []
@@ -43,14 +44,24 @@ final class VPNController: ObservableObject {
         refreshStatus()
     }
 
-    private func ensureManager() async throws -> NETunnelProviderManager {
-        if let m = manager { return m }
+    private func ensureManager(serverAddress: String) async throws -> NETunnelProviderManager {
+        let addr = serverAddress.isEmpty ? "Skylark VPN" : serverAddress
+        if let m = manager {
+            if let proto = m.protocolConfiguration as? NETunnelProviderProtocol, proto.serverAddress != addr {
+                proto.serverAddress = addr
+                m.protocolConfiguration = proto
+                m.localizedDescription = "Skylark VPN"
+                try await m.saveToPreferences()
+                try await m.loadFromPreferences()
+            }
+            return m
+        }
         let m = NETunnelProviderManager()
         let proto = NETunnelProviderProtocol()
         proto.providerBundleIdentifier = AppGroup.tunnelBundleID
-        proto.serverAddress = "Skylark"
+        proto.serverAddress = addr
         m.protocolConfiguration = proto
-        m.localizedDescription = "Skylark"
+        m.localizedDescription = "Skylark VPN"
         m.isEnabled = true
         try await m.saveToPreferences()   // shows the system "Add VPN Configuration" prompt the first time
         try await m.loadFromPreferences()
@@ -66,14 +77,16 @@ final class VPNController: ObservableObject {
         error = nil
         try? FileManager.default.removeItem(at: AppGroup.errorURL)
         let state = Store.shared.state
-        // Make sure the home country's IP list is there before the first config is built.
-        if state.settings.bypassHome {
-            let home = Country.effective(state.settings)
-            if !home.isEmpty, home != "CN" { await Country.ensureGeoip(home) }
+        guard let selected = state.selected else {
+            self.error = String(localized: "Add a VPN server first", bundle: .app)
+            return
         }
+        // Make sure the chosen direct country's IP list is there before the first config is built.
+        let home = Country.normalized(state.settings.homeCountry)
+        if !home.isEmpty, home != "CN" { await Country.ensureGeoip(home) }
         ConfigBuilder.write(state)
         do {
-            let m = try await ensureManager()
+            let m = try await ensureManager(serverAddress: selected.server)
             if !m.isEnabled {
                 m.isEnabled = true
                 try await m.saveToPreferences()

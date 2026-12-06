@@ -33,11 +33,10 @@ object ConfigBuilder {
         val ruleDir = ruleDir(context)
         val usingRules = mode == Mode.RULE
         val blockAds = BuildConfig.AD_BLOCK && s.blockAds
-        val home = Country.effective(context, s)
-        // In mainland China, "my country" is exactly what the bundled China lists cover.
-        val homeIsChina = home == "CN"
-        val bypassChina = s.bypassChina || (s.bypassHome && homeIsChina)
-        val homeGeoip = if (s.bypassHome && home.isNotBlank() && !homeIsChina) Country.geoipFile(context, home).takeIf { it.exists() } else null
+        val home = Country.normalized(s.homeCountry)
+        // For mainland China, use the bundled China geosite and geoip lists.
+        val bypassChina = home == "CN"
+        val homeGeoip = if (home.isNotBlank() && !bypassChina) Country.geoipFile(context, home).takeIf { it.exists() } else null
 
         // ---------- outbounds ----------
         val outbounds = JSONArray()
@@ -100,7 +99,7 @@ object ConfigBuilder {
                 rules.put(JSONObject().put("rule_set", "geosite-category-ads-all").put("action", "reject"))
                 dnsRules.put(JSONObject().put("rule_set", "geosite-category-ads-all").put("action", "reject"))
             }
-            if (s.bypassHome && home.isNotBlank() && !homeIsChina) {
+            if (home.isNotBlank() && !bypassChina) {
                 val tld = JSONArray(listOf("." + Country.ccTld(home)))
                 rules.put(JSONObject().put("domain_suffix", tld).put("outbound", "direct"))
                 if (homeGeoip != null) rules.put(JSONObject().put("rule_set", "geoip-home").put("outbound", "direct"))

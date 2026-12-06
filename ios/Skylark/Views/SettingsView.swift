@@ -15,14 +15,18 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Proxy DNS (DoH server)") {
-                        TextField("1.1.1.1", text: $remoteDns).multilineTextAlignment(.trailing)
-                            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    LabeledContent("VPN DNS (DoH server)") {
+                        TextField("", text: $remoteDns, prompt: Text("1.1.1.1"))
+                            .labelsHidden()
+                            .multilineTextAlignment(.trailing)
+                            .urlKeyboard().disableAutoInput()
                             .onSubmit { saveDns() }
                     }
                     LabeledContent("Direct DNS") {
-                        TextField("1.1.1.1", text: $directDns).multilineTextAlignment(.trailing)
-                            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        TextField("", text: $directDns, prompt: Text("1.1.1.1"))
+                            .labelsHidden()
+                            .multilineTextAlignment(.trailing)
+                            .urlKeyboard().disableAutoInput()
                             .onSubmit { saveDns() }
                     }
                     Toggle(isOn: Binding(get: { store.state.settings.ipv6 }, set: { v in store.update { $0.settings.ipv6 = v }; vpn.reload() })) {
@@ -49,7 +53,21 @@ struct SettingsView: View {
                     }
                     Text("Free software under the GNU GPLv3. Includes sing-box.").font(.footnote).foregroundStyle(.secondary)
                 }
+
+                #if os(macOS)
+                Section {
+                    Button(role: .destructive) {
+                        quitMacApp()
+                    } label: {
+                        Text("Quit Skylark")
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                } footer: {
+                    Text("Closing the window keeps Skylark running in the menu bar.")
+                }
+                #endif
             }
+            .formStyle(.grouped)
             .navigationTitle("Settings")
             .onAppear {
                 remoteDns = store.state.settings.remoteDns

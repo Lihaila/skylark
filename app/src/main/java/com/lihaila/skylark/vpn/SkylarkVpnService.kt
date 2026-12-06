@@ -125,11 +125,9 @@ class SkylarkVpnService : VpnService(), PlatformInterface, CommandServerHandler 
         }
     }
 
-    /** If the home country's IP list isn't on disk yet, fetch it and apply it without a reconnect. */
+    /** If the chosen direct country's IP list isn't on disk yet, fetch it and apply it without a reconnect. */
     private fun fetchHomeIpListIfMissing() {
-        val s = AppStore.state.value.settings
-        if (!s.bypassHome) return
-        val home = com.lihaila.skylark.core.Country.effective(this, s)
+        val home = com.lihaila.skylark.core.Country.normalized(AppStore.state.value.settings.homeCountry)
         if (home.isBlank() || home == "CN" || com.lihaila.skylark.core.Country.geoipFile(this, home).exists()) return
         scope.launch {
             if (com.lihaila.skylark.core.Country.ensureGeoip(this@SkylarkVpnService, home)) reload()

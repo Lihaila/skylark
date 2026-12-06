@@ -1,8 +1,6 @@
 package com.lihaila.skylark.core
 
 import android.content.Context
-import android.telephony.TelephonyManager
-import com.lihaila.skylark.data.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -10,25 +8,19 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 
-/** The user's home country/region, used so Smart mode sends local sites direct. */
+/** Optional direct-routing country/region for Smart mode. Only uses the user's explicit selection. */
 object Country {
 
-    /** Best guess from SIM, then mobile network, then the phone's region setting. Upper-case ISO code. */
-    fun detect(context: Context): String {
-        val tm = context.getSystemService(TelephonyManager::class.java)
-        val candidates = listOf(
-            runCatching { tm?.simCountryIso }.getOrNull(),
-            runCatching { tm?.networkCountryIso }.getOrNull(),
-            Locale.getDefault().country,
-        )
-        return candidates.firstOrNull { !it.isNullOrBlank() && it.length == 2 }?.uppercase() ?: ""
+    /** Normalizes a 2-letter ISO country code, returning "" if unset or invalid. */
+    fun normalized(code: String): String {
+        val s = code.trim().uppercase()
+        return if (s.length == 2 && s.all { it in 'A'..'Z' }) s else ""
     }
 
-    /** The country actually used: the user's choice, or the detected one. */
-    fun effective(context: Context, s: Settings): String = s.homeCountry.ifBlank { detect(context) }
-
-    fun displayName(code: String, locale: Locale = Locale.getDefault()): String =
-        if (code.isBlank()) "?" else Locale("", code).getDisplayCountry(locale).ifBlank { code }
+    fun displayName(code: String, locale: Locale = Locale.getDefault()): String {
+        val c = normalized(code)
+        return if (c.isBlank()) "" else Locale("", c).getDisplayCountry(locale).ifBlank { c }
+    }
 
     /** Country-code top-level domain. Almost always the ISO code, with a few exceptions. */
     fun ccTld(code: String): String = when (code.uppercase()) {

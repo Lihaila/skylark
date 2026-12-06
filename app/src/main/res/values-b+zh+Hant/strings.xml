@@ -19,7 +19,8 @@
     <string name="mode_rule">智慧</string>
     <string name="mode_global">全域</string>
     <string name="mode_direct">直連</string>
-    <string name="mode_rule_desc">所在國家或地區的網站直連，其他走代理，日常使用推薦</string>
+    <string name="mode_rule_desc">%1$s的網站直連，其他走代理。</string>
+    <string name="mode_rule_desc_none">依自訂規則分流，其他走代理。可在「規則」中設定直連國家。</string>
     <string name="mode_global_desc">所有流量都走代理</string>
     <string name="mode_direct_desc">所有流量都不走代理</string>
     <string name="upload">上傳</string>
@@ -64,12 +65,9 @@
     <string name="fill_required">請填寫位址、連接埠和密碼/UUID</string>
     <string name="servers_empty">還沒有節點，點右上角 + 新增</string>
 
-    <string name="rule_bypass_cn">繞過中國大陸</string>
-    <string name="rule_bypass_cn_desc">中國網站和應用程式直連，適合在海外使用微信、B站、銀行等應用程式</string>
-    <string name="rule_bypass_home">%1$s直連</string>
-    <string name="rule_bypass_home_desc">所在國家或地區的網站不走代理，點擊可更改</string>
-    <string name="choose_country">國家或地區</string>
-    <string name="country_auto">自動（%1$s）</string>
+    <string name="rule_bypass_home_desc">智慧模式下，所選國家或地區的網站不走代理</string>
+    <string name="choose_country">直連國家或地區</string>
+    <string name="country_off">關閉</string>
     <string name="rule_block_ads">封鎖廣告</string>
     <string name="rule_block_ads_desc">攔截常見廣告和追蹤網域</string>
     <string name="custom_rules">自訂規則</string>

@@ -65,7 +65,7 @@ struct ServersView: View {
             }
             .navigationTitle("Servers")
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .primaryAction) {
                     Button { latency.testAll(store.state.nodes) } label: { Image(systemName: "speedometer") }
                         .accessibilityLabel("Test speed")
                     if !store.state.subs.isEmpty {
@@ -77,7 +77,9 @@ struct ServersView: View {
                     }
                     Menu {
                         Button { ImportActions.paste() } label: { Label("Paste from clipboard", systemImage: "doc.on.clipboard") }
+                        #if os(iOS)
                         Button { sheet = .scan } label: { Label("Scan QR code", systemImage: "qrcode.viewfinder") }
+                        #endif
                         Button { sheet = .subscription } label: { Label("Add subscription", systemImage: "link") }
                         Button { sheet = .manual } label: { Label("Add manually", systemImage: "pencil") }
                     } label: { Image(systemName: "plus") }
@@ -89,7 +91,12 @@ struct ServersView: View {
             switch s {
             case .subscription: SubscriptionSheet()
             case .manual: ManualAddSheet()
-            case .scan: QRScannerSheet()
+            case .scan:
+                #if os(iOS)
+                QRScannerSheet()
+                #else
+                EmptyView()
+                #endif
             case .edit(let n): EditNodeSheet(node: n)
             }
         }
@@ -169,11 +176,12 @@ struct SubscriptionSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Subscription URL", text: $url).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Subscription URL", text: $url).urlKeyboard().disableAutoInput()
                 TextField("Name (optional)", text: $name)
             }
+            .formStyle(.grouped)
             .navigationTitle("Add subscription")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -185,6 +193,7 @@ struct SubscriptionSheet: View {
                 }
             }
         }
+        .macSheetFrame(minWidth: 400, minHeight: 200)
     }
 }
 
@@ -218,10 +227,10 @@ struct ManualAddSheet: View {
                 }
                 Section {
                     TextField("Name", text: $name)
-                    TextField("Address", text: $server).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    TextField("Port", text: $port).keyboardType(.numberPad)
+                    TextField("Address", text: $server).disableAutoInput()
+                    TextField("Port", text: $port).numberKeyboard()
                     TextField(type == "vmess" || type == "vless" ? "UUID" : String(localized: "Password", bundle: .app), text: $secret)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .disableAutoInput()
                     if type == "shadowsocks" {
                         Picker("Encryption", selection: $method) { ForEach(ssMethods, id: \.self) { Text($0).tag($0) } }
                     }
@@ -230,7 +239,7 @@ struct ManualAddSheet: View {
                     Section {
                         if usesTlsToggle { Toggle("TLS", isOn: $tls) }
                         if tls || !usesTlsToggle {
-                            TextField("SNI (optional)", text: $sni).textInputAutocapitalization(.never).autocorrectionDisabled()
+                            TextField("SNI (optional)", text: $sni).disableAutoInput()
                         }
                     }
                 }
@@ -241,22 +250,24 @@ struct ManualAddSheet: View {
                         }.pickerStyle(.segmented)
                         if transport != "tcp" {
                             TextField(transport == "grpc" ? String(localized: "Service name", bundle: .app) : String(localized: "Path (optional)", bundle: .app), text: $path)
-                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                .disableAutoInput()
                         }
                         if transport == "ws" {
-                            TextField("Host (optional)", text: $host).textInputAutocapitalization(.never).autocorrectionDisabled()
+                            TextField("Host (optional)", text: $host).disableAutoInput()
                         }
                     }
                 }
                 if showError { Text("Please fill in address, port and password/UUID").foregroundStyle(.red) }
             }
+            .formStyle(.grouped)
             .navigationTitle("Add manually")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
         }
+        .macSheetFrame(minWidth: 420, minHeight: 420)
     }
 
     private func save() {
@@ -302,12 +313,13 @@ struct EditNodeSheet: View {
                 TextField("Name", text: $name)
                 Section("Advanced (sing-box JSON)") {
                     TextEditor(text: $json).font(.system(.footnote, design: .monospaced)).frame(minHeight: 240)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .disableAutoInput()
                     if invalid { Text("Invalid JSON").foregroundStyle(.red) }
                 }
             }
+            .formStyle(.grouped)
             .navigationTitle("Edit")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -333,5 +345,6 @@ struct EditNodeSheet: View {
                 } else { json = node.outbound }
             }
         }
+        .macSheetFrame(minWidth: 460, minHeight: 380)
     }
 }

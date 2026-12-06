@@ -19,11 +19,7 @@ object AppStore {
         file = File(context.filesDir, "state.json")
         val firstRun = !file.exists()
         _state.value = load()
-        if (firstRun) {
-            // China bypass only makes sense by default for people actually in mainland China.
-            val inChina = com.lihaila.skylark.core.Country.detect(context) == "CN"
-            update { it.copy(settings = it.settings.copy(bypassChina = inChina, directDns = if (inChina) "223.5.5.5" else "1.1.1.1")) }
-        }
+        if (firstRun) save(_state.value)
     }
 
     fun update(transform: (AppState) -> AppState) {

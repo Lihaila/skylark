@@ -66,15 +66,45 @@ type Rule struct {
 }
 
 type Settings struct {
-	// Smart mode sends sites in the user's own country direct.
-	BypassHome bool `json:"bypassHome"`
-	// ISO country code; empty means auto-detect.
+	// ISO country code for Smart mode direct routing; empty means off (no country bypass).
 	HomeCountry string `json:"homeCountry"`
-	BypassChina bool   `json:"bypassChina"`
 	IPv6        bool   `json:"ipv6"`
 	RemoteDNS   string `json:"remoteDns"`
 	DirectDNS   string `json:"directDns"`
 	Language    string `json:"language"` // "", "en", "zh-Hans", "zh-Hant"
+}
+
+func (s *Settings) UnmarshalJSON(data []byte) error {
+	var raw struct {
+		HomeCountry string `json:"homeCountry"`
+		BypassHome  *bool  `json:"bypassHome"`
+		BypassChina bool   `json:"bypassChina"`
+		IPv6        bool   `json:"ipv6"`
+		RemoteDNS   string `json:"remoteDns"`
+		DirectDNS   string `json:"directDns"`
+		Language    string `json:"language"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	home := NormalizeCountry(raw.HomeCountry)
+	if home != "" {
+		if raw.BypassHome != nil && !*raw.BypassHome {
+			if raw.BypassChina {
+				home = "CN"
+			} else {
+				home = ""
+			}
+		}
+	} else if raw.BypassChina {
+		home = "CN"
+	}
+	s.HomeCountry = home
+	s.IPv6 = raw.IPv6
+	s.RemoteDNS = raw.RemoteDNS
+	s.DirectDNS = raw.DirectDNS
+	s.Language = raw.Language
+	return nil
 }
 
 type AppState struct {
@@ -89,7 +119,7 @@ type AppState struct {
 func DefaultState() AppState {
 	return AppState{
 		Nodes: []Node{}, Subs: []Subscription{}, Rules: []Rule{}, Mode: ModeRule,
-		Settings: Settings{BypassHome: true, RemoteDNS: "1.1.1.1", DirectDNS: "1.1.1.1"},
+		Settings: Settings{RemoteDNS: "1.1.1.1", DirectDNS: "1.1.1.1"},
 	}
 }
 

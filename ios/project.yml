@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: com.lihaila
   deploymentTarget:
     iOS: "16.0"
+    macOS: "13.0"
   developmentLanguage: en
 packages:
   Yams:
@@ -12,8 +13,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: 9VR66834PF
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: 1.0.0
-    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.1.0
+    CURRENT_PROJECT_VERSION: 5
     SWIFT_VERSION: "5.0"
     # libbox (Go) needs libresolv and has no bitcode.
     OTHER_LDFLAGS: ["-lresolv"]
@@ -23,7 +24,10 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Skylark
+      - path: Skylark
+        excludes:
+          - Info-macOS.plist
+          - SkylarkMac.entitlements
       - Shared
     dependencies:
       - target: SkylarkTunnel
@@ -58,14 +62,17 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
   SkylarkTunnel:
     type: app-extension
     platform: iOS
     sources:
-      - Tunnel
+      - path: Tunnel
+        excludes:
+          - Info-macOS.plist
+          - TunnelMac.entitlements
       - Shared
     dependencies:
       - framework: Libbox.xcframework
@@ -91,6 +98,95 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.lihaila.skylark.tunnel
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
+  SkylarkMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: Skylark
+        excludes:
+          - Info.plist
+          - Skylark.entitlements
+      - Shared
+    dependencies:
+      - target: SkylarkMacTunnel
+      - framework: Libbox.xcframework
+        embed: false
+      - package: Yams
+      - sdk: NetworkExtension.framework
+    entitlements:
+      path: Skylark/SkylarkMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+        com.apple.security.application-groups: ["$(TeamIdentifierPrefix)group.com.lihaila.skylark"]
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+    info:
+      path: Skylark/Info-macOS.plist
+      properties:
+        CFBundleDisplayName: Skylark
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        CFBundleURLTypes:
+          - CFBundleURLName: com.lihaila.skylark.import
+            CFBundleURLSchemes: [ss, vmess, vless, trojan, hysteria2, hy2, tuic, anytls, skylark]
+        CFBundleLocalizations: [en, zh-Hans, zh-Hant]
+    settings:
+      base:
+        PRODUCT_NAME: Skylark
+        PRODUCT_BUNDLE_IDENTIFIER: com.lihaila.skylark
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+  SkylarkMacTunnel:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Tunnel
+        excludes:
+          - Info.plist
+          - Tunnel.entitlements
+      - Shared
+    dependencies:
+      - framework: Libbox.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+    entitlements:
+      path: Tunnel/TunnelMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+        com.apple.security.application-groups: ["$(TeamIdentifierPrefix)group.com.lihaila.skylark"]
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+    info:
+      path: Tunnel/Info-macOS.plist
+      properties:
+        CFBundleDisplayName: Skylark Tunnel
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    settings:
+      base:
+        PRODUCT_NAME: SkylarkTunnel
+        PRODUCT_BUNDLE_IDENTIFIER: com.lihaila.skylark.tunnel
+        SKIP_INSTALL: YES
+  SkylarkMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: SkylarkMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lihaila.skylark.mactests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Skylark.app/Contents/MacOS/Skylark"
+        BUNDLE_LOADER: "$(TEST_HOST)"
   SkylarkTests:
     type: bundle.unit-test
     platform: iOS
@@ -108,4 +204,10 @@ schemes:
         Skylark: all
     test:
       targets: [SkylarkTests]
+  SkylarkMac:
+    build:
+      targets:
+        SkylarkMac: all
+    test:
+      targets: [SkylarkMacTests]
 

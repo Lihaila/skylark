@@ -26,7 +26,7 @@ var geositeCN []byte
 //go:embed rules/geoip-cn.srs
 var geoipCN []byte
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 // App holds everything the window can call (methods are bound to window.go.main.App).
 type App struct {
@@ -118,13 +118,12 @@ func (a *App) Quit() {
 // ---------- state
 
 type Info struct {
-	Version       string `json:"version"`
-	Country       string `json:"country"`       // effective home country
-	DetectedCountry string `json:"detectedCountry"`
-	Licensed      bool   `json:"licensed"`
-	LicenseEmail  string `json:"licenseEmail"`
-	LicenseKey    string `json:"licenseKey"`
-	BuyURL        string `json:"buyUrl"`
+	Version      string `json:"version"`
+	Country      string `json:"country"` // selected direct country ("" = off)
+	Licensed     bool   `json:"licensed"`
+	LicenseEmail string `json:"licenseEmail"`
+	LicenseKey   string `json:"licenseKey"`
+	BuyURL       string `json:"buyUrl"`
 }
 
 func (a *App) GetState() core.AppState { return a.store.State() }
@@ -132,7 +131,7 @@ func (a *App) GetState() core.AppState { return a.store.State() }
 func (a *App) GetInfo() Info {
 	s := a.store.State().Settings
 	l := a.license.Status()
-	return Info{Version: version, Country: core.EffectiveCountry(s), DetectedCountry: core.DetectCountry(),
+	return Info{Version: version, Country: core.EffectiveCountry(s),
 		Licensed: l.Valid, LicenseEmail: l.Email, LicenseKey: l.MaskedKey, BuyURL: buyURL}
 }
 
