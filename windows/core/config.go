@@ -83,6 +83,10 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 
 	// route
 	rules := []obj{{"action": "sniff"}, {"protocol": "dns", "action": "hijack-dns"}, {"ip_is_private": true, "outbound": "direct"}}
+	if !s.IPv6 {
+		// Claim IPv6 on TUN and reject it cleanly so IPv6 never leaks out the physical interface.
+		rules = append(rules, obj{"ip_version": 6, "action": "reject"})
+	}
 	dnsRules := []obj{}
 	if usingRules {
 		for _, r := range state.Rules {
@@ -95,7 +99,7 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 			case DomainKeyword:
 				rule = obj{"domain_keyword": []string{r.Value}}
 			case IPCIDR:
-				rule = obj{"ip_cidr": []string{r.Value}}
+				rule = obj{"ip_cidr": []string{normalizeCIDR(r.Value)}}
 			case GeoIP:
 				if strings.EqualFold(r.Value, "LAN") {
 					rule = obj{"ip_is_private": true}
@@ -139,6 +143,11 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 			dnsRules = append(dnsRules, obj{"rule_set": "geosite-cn", "server": "dns-direct"})
 		}
 	}
+	useFakeIP := mode != ModeDirect && hasProxy
+	if useFakeIP {
+		// Fall back from QUIC (UDP 443) to TCP/TLS on proxied traffic so Google/CLI/browsers stay stable.
+		rules = append(rules, obj{"protocol": "quic", "action": "reject"})
+	}
 	final := "proxy"
 	if mode == ModeDirect {
 		final = "direct"
@@ -151,6 +160,15 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 	if hasProxy {
 		dnsServers = append(dnsServers, obj{"type": "https", "tag": "dns-remote", "server": s.RemoteDNS, "detour": "proxy"})
 	}
+	if useFakeIP {
+		fakeip := obj{"type": "fakeip", "tag": "dns-fakeip", "inet4_range": "198.18.0.0/15"}
+		if s.IPv6 {
+			fakeip["inet6_range"] = "fc00::/18"
+		}
+		dnsServers = append(dnsServers, fakeip)
+		dnsRules = append(dnsRules, obj{"query_type": []string{"HTTPS"}, "action": "predefined", "rcode": "NOERROR"})
+		dnsRules = append(dnsRules, obj{"query_type": []string{"A", "AAAA"}, "server": "dns-fakeip", "rewrite_ttl": 1})
+	}
 	dnsFinal := "dns-remote"
 	if mode == ModeDirect || !hasProxy {
 		dnsFinal = "dns-direct"
@@ -161,15 +179,12 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 	}
 	dns := obj{"servers": dnsServers, "rules": dnsRules, "final": dnsFinal, "strategy": strategy}
 
-	// tun: Windows uses the wintun driver embedded in sing-tun.
-	address := []string{"172.19.0.1/30"}
-	if s.IPv6 {
-		address = append(address, "fdfe:dcba:9876::1/126")
-	}
+	// tun: always include an IPv6 address so the tunnel claims ::/0 (rejected above when IPv6 is off).
+	address := []string{"172.19.0.1/30", "fdfe:dcba:9876::1/126"}
 	tun := obj{"type": "tun", "tag": "tun-in", "interface_name": "Skylark", "address": address, "mtu": 9000,
 		"auto_route": true, "strict_route": true, "stack": "gvisor"}
 
-	experimental := obj{"cache_file": obj{"enabled": true}}
+	experimental := obj{"cache_file": obj{"enabled": true, "store_fakeip": useFakeIP}}
 	if clashAddr != "" {
 		experimental["clash_api"] = obj{"external_controller": clashAddr, "secret": clashSecret}
 	}
@@ -185,6 +200,17 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 	}
 	data, _ := json.MarshalIndent(config, "", "  ")
 	return string(data)
+}
+
+func normalizeCIDR(raw string) string {
+	v := strings.TrimSpace(raw)
+	if strings.Contains(v, "/") {
+		return v
+	}
+	if strings.Contains(v, ":") {
+		return v + "/128"
+	}
+	return v + "/32"
 }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }

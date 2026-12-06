@@ -103,20 +103,29 @@ struct ServersView: View {
     }
 
     private func row(_ n: Node) -> some View {
-        Button {
+        let selected = n.id == store.state.selected?.id
+        return Button {
             store.select(n.id)
             vpn.reload()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: n.id == store.state.selected?.id ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(n.id == store.state.selected?.id ? Color.brand : .secondary)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.body.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? Color.brand : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(n.name).lineLimit(1).foregroundStyle(.primary)
-                    Text(typeLabel(n.type)).font(.caption).foregroundStyle(.secondary)
+                    Text(n.name)
+                        .font(.body.weight(selected ? .semibold : .regular))
+                        .lineLimit(1)
+                        .foregroundStyle(.primary)
+                    Text("\(typeLabel(n.type)) · \(n.server):\(n.port)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
                 Spacer()
                 latencyView(latency.ms[n.id])
             }
+            .padding(.vertical, 3)
             .contentShape(Rectangle())   // the whole row is tappable
         }
         .buttonStyle(.plain)             // keep names in normal text colour, not link blue

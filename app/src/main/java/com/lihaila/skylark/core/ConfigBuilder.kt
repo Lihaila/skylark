@@ -71,6 +71,10 @@ object ConfigBuilder {
         rules.put(JSONObject().put("action", "sniff"))
         rules.put(JSONObject().put("protocol", "dns").put("action", "hijack-dns"))
         rules.put(JSONObject().put("ip_is_private", true).put("outbound", "direct"))
+        if (!s.ipv6) {
+            // Claim IPv6 on TUN and reject it cleanly so IPv6 never leaks out the physical interface.
+            rules.put(JSONObject().put("ip_version", 6).put("action", "reject"))
+        }
 
         val dnsRules = JSONArray()
         if (usingRules) {
@@ -79,7 +83,7 @@ object ConfigBuilder {
                     RuleType.DOMAIN_SUFFIX -> JSONObject().put("domain_suffix", JSONArray(listOf(r.value)))
                     RuleType.DOMAIN -> JSONObject().put("domain", JSONArray(listOf(r.value)))
                     RuleType.DOMAIN_KEYWORD -> JSONObject().put("domain_keyword", JSONArray(listOf(r.value)))
-                    RuleType.IP_CIDR -> JSONObject().put("ip_cidr", JSONArray(listOf(r.value)))
+                    RuleType.IP_CIDR -> JSONObject().put("ip_cidr", JSONArray(listOf(normalizeCidr(r.value))))
                     RuleType.GEOIP -> if (r.value.equals("LAN", true)) JSONObject().put("ip_is_private", true)
                     else JSONObject().put("rule_set", "geoip-${r.value.lowercase()}")
                 }
@@ -110,6 +114,11 @@ object ConfigBuilder {
                 dnsRules.put(JSONObject().put("rule_set", "geosite-cn").put("server", "dns-direct"))
             }
         }
+        val useFakeIP = mode != Mode.DIRECT && node != null
+        if (useFakeIP) {
+            // Fall back from QUIC (UDP 443) to TCP/TLS on proxied traffic for reliable unlocking and connectivity.
+            rules.put(JSONObject().put("protocol", "quic").put("action", "reject"))
+        }
 
         val route = JSONObject()
             .put("rules", rules)
@@ -124,6 +133,13 @@ object ConfigBuilder {
         if (node != null) {
             dnsServers.put(JSONObject().put("type", "https").put("tag", "dns-remote").put("server", s.remoteDns).put("detour", "proxy"))
         }
+        if (useFakeIP) {
+            val fakeip = JSONObject().put("type", "fakeip").put("tag", "dns-fakeip").put("inet4_range", "198.18.0.0/15")
+            if (s.ipv6) fakeip.put("inet6_range", "fc00::/18")
+            dnsServers.put(fakeip)
+            dnsRules.put(JSONObject().put("query_type", JSONArray(listOf("HTTPS"))).put("action", "predefined").put("rcode", "NOERROR"))
+            dnsRules.put(JSONObject().put("query_type", JSONArray(listOf("A", "AAAA"))).put("server", "dns-fakeip").put("rewrite_ttl", 1))
+        }
         val dns = JSONObject()
             .put("servers", dnsServers)
             .put("rules", dnsRules)
@@ -131,8 +147,8 @@ object ConfigBuilder {
             .put("strategy", if (s.ipv6) "prefer_ipv4" else "ipv4_only")
 
         // ---------- tun ----------
-        val address = JSONArray().put("172.19.0.1/30")
-        if (s.ipv6) address.put("fdfe:dcba:9876::1/126")
+        // Always include an IPv6 address so the tunnel claims ::/0 (rejected above when IPv6 is off).
+        val address = JSONArray().put("172.19.0.1/30").put("fdfe:dcba:9876::1/126")
         val tun = JSONObject()
             .put("type", "tun").put("tag", "tun-in")
             .put("address", address)
@@ -157,7 +173,13 @@ object ConfigBuilder {
             .put("inbounds", JSONArray().put(tun))
             .put("outbounds", outbounds)
             .put("route", route)
-            .put("experimental", JSONObject().put("cache_file", JSONObject().put("enabled", true)))
+            .put("experimental", JSONObject().put("cache_file", JSONObject().put("enabled", true).put("store_fakeip", useFakeIP)))
             .toString(2)
+    }
+
+    private fun normalizeCidr(raw: String): String {
+        val v = raw.trim()
+        if ("/" in v) return v
+        return if (":" in v) "$v/128" else "$v/32"
     }
 }

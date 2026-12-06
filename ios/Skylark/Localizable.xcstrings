@@ -221,6 +221,22 @@
         }
       }
     },
+    "Automatically set macOS HTTP/HTTPS proxy while connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接时自动配置 macOS 系统 HTTP/HTTPS 代理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線時自動設定 macOS 系統 HTTP/HTTPS 代理"
+          }
+        }
+      }
+    },
     "Block": {
       "localizations": {
         "zh-Hans": {
@@ -409,6 +425,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續"
+          }
+        }
+      }
+    },
+    "Copy CLI": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製指令"
+          }
+        }
+      }
+    },
+    "Copy Proxy Command": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制终端代理命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製終端代理指令"
           }
         }
       }
@@ -899,6 +947,38 @@
         }
       }
     },
+    "Local Proxy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地代理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地代理"
+          }
+        }
+      }
+    },
+    "Local Proxy Port (HTTP/SOCKS5)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地代理端口 (HTTP/SOCKS5)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地代理連接埠 (HTTP/SOCKS5)"
+          }
+        }
+      }
+    },
     "Mode": {
       "localizations": {
         "zh-Hans": {
@@ -1187,6 +1267,22 @@
         }
       }
     },
+    "Provides a local HTTP/SOCKS5 proxy for terminal tools and CLI apps. Set to 0 to disable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为终端工具和 CLI 应用提供本地 HTTP/SOCKS5 代理，设为 0 可关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為終端工具與 CLI 應用提供本地 HTTP/SOCKS5 代理，設為 0 可關閉。"
+          }
+        }
+      }
+    },
     "Proxy": {
       "localizations": {
         "zh-Hans": {
@@ -1215,6 +1311,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "代理 DNS（DoH 伺服器）"
+          }
+        }
+      }
+    },
+    "Proxy command copied": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制终端代理命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製終端代理指令"
           }
         }
       }
@@ -1599,6 +1711,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "切換節點"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統"
+          }
+        }
+      }
+    },
+    "System Proxy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统代理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統代理"
           }
         }
       }

@@ -53,16 +53,22 @@ struct Settings: Codable, Equatable {
     var ipv6 = false
     var remoteDns = "1.1.1.1"
     var directDns = "1.1.1.1"
+    /// macOS local HTTP/SOCKS5 mixed proxy port; 0 disables the local proxy.
+    var localProxyPort = 7890
+    /// macOS system HTTP/HTTPS proxy (managed by NetworkExtension while connected).
+    var systemProxy = true
 
-    init(homeCountry: String = "", ipv6: Bool = false, remoteDns: String = "1.1.1.1", directDns: String = "1.1.1.1") {
+    init(homeCountry: String = "", ipv6: Bool = false, remoteDns: String = "1.1.1.1", directDns: String = "1.1.1.1", localProxyPort: Int = 7890, systemProxy: Bool = true) {
         self.homeCountry = homeCountry
         self.ipv6 = ipv6
         self.remoteDns = remoteDns
         self.directDns = directDns
+        self.localProxyPort = localProxyPort
+        self.systemProxy = systemProxy
     }
 
     private enum CodingKeys: String, CodingKey {
-        case homeCountry, ipv6, remoteDns, directDns
+        case homeCountry, ipv6, remoteDns, directDns, localProxyPort, systemProxy
         // Legacy keys kept for one-way migration from older state.json files.
         case bypassHome, bypassChina
     }
@@ -84,6 +90,8 @@ struct Settings: Codable, Equatable {
         ipv6 = try c.decodeIfPresent(Bool.self, forKey: .ipv6) ?? false
         remoteDns = try c.decodeIfPresent(String.self, forKey: .remoteDns) ?? "1.1.1.1"
         directDns = try c.decodeIfPresent(String.self, forKey: .directDns) ?? "1.1.1.1"
+        localProxyPort = try c.decodeIfPresent(Int.self, forKey: .localProxyPort) ?? 7890
+        systemProxy = try c.decodeIfPresent(Bool.self, forKey: .systemProxy) ?? true
     }
 
     func encode(to encoder: Encoder) throws {
@@ -92,6 +100,17 @@ struct Settings: Codable, Equatable {
         try c.encode(ipv6, forKey: .ipv6)
         try c.encode(remoteDns, forKey: .remoteDns)
         try c.encode(directDns, forKey: .directDns)
+        try c.encode(localProxyPort, forKey: .localProxyPort)
+        try c.encode(systemProxy, forKey: .systemProxy)
+    }
+
+    var effectiveLocalProxyPort: Int? {
+        (1...65535).contains(localProxyPort) ? localProxyPort : nil
+    }
+
+    var terminalProxyCommand: String? {
+        guard let p = effectiveLocalProxyPort else { return nil }
+        return "export http_proxy=http://127.0.0.1:\(p) https_proxy=http://127.0.0.1:\(p) all_proxy=socks5://127.0.0.1:\(p)"
     }
 }
 

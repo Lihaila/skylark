@@ -63,6 +63,10 @@ enum ConfigBuilder {
 
         // route
         var rules: [JSON] = [["action": "sniff"], ["protocol": "dns", "action": "hijack-dns"], ["ip_is_private": true, "outbound": "direct"]]
+        if !s.ipv6 {
+            // Claim IPv6 on TUN and reject it cleanly so IPv6 never leaks out the physical interface.
+            rules.append(["ip_version": 6, "action": "reject"])
+        }
         var dnsRules: [JSON] = []
         if usingRules {
             for r in state.rules {
@@ -71,7 +75,9 @@ enum ConfigBuilder {
                 case .domainSuffix: rule = ["domain_suffix": [r.value]]
                 case .domain: rule = ["domain": [r.value]]
                 case .domainKeyword: rule = ["domain_keyword": [r.value]]
-                case .ipCidr: rule = ["ip_cidr": [r.value]]
+                case .ipCidr:
+                    let cidr = normalizeCidr(r.value)
+                    rule = ["ip_cidr": [cidr]]
                 case .geoip: rule = r.value.uppercased() == "LAN" ? ["ip_is_private": true] : ["rule_set": "geoip-\(r.value.lowercased())"]
                 }
                 switch r.action {
@@ -97,40 +103,79 @@ enum ConfigBuilder {
                 dnsRules.append(["rule_set": "geosite-cn", "server": "dns-direct"])
             }
         }
+        let useFakeIP = mode != .direct && hasProxy
+        if useFakeIP {
+            // Fall back from QUIC (UDP 443) to TCP/TLS on proxied traffic so Google/CLI/browsers stay stable.
+            rules.append(["protocol": "quic", "action": "reject"])
+        }
         let route: JSON = ["rules": rules, "rule_set": ruleSets, "final": mode == .direct ? "direct" : "proxy",
                            "auto_detect_interface": true, "default_domain_resolver": "dns-direct"]
 
         // dns
         var dnsServers: [JSON] = [["type": "udp", "tag": "dns-direct", "server": s.directDns]]
         if hasProxy { dnsServers.append(["type": "https", "tag": "dns-remote", "server": s.remoteDns, "detour": "proxy"]) }
+        if useFakeIP {
+            var fakeip: JSON = ["type": "fakeip", "tag": "dns-fakeip", "inet4_range": "198.18.0.0/15"]
+            if s.ipv6 { fakeip["inet6_range"] = "fc00::/18" }
+            dnsServers.append(fakeip)
+            // Suppress HTTPS/SVCB ipv4hint & h3 hints so Apple clients use FakeIP + TCP cleanly.
+            dnsRules.append(["query_type": ["HTTPS"], "action": "predefined", "rcode": "NOERROR"])
+            dnsRules.append(["query_type": ["A", "AAAA"], "server": "dns-fakeip", "rewrite_ttl": 1])
+        }
         let dns: JSON = ["servers": dnsServers, "rules": dnsRules,
                          "final": (mode == .direct || !hasProxy) ? "dns-direct" : "dns-remote",
                          "strategy": s.ipv6 ? "prefer_ipv4" : "ipv4_only"]
 
-        // tun
-        var address = ["172.19.0.1/30"]
-        if s.ipv6 { address.append("fdfe:dcba:9876::1/126") }
+        // tun: always include an IPv6 address so the tunnel claims ::/0 (rejected above when IPv6 is off).
+        let address = ["172.19.0.1/30", "fdfe:dcba:9876::1/126"]
         // macOS tunnels max out far below the 9000 bytes iPhone and iPad accept.
         #if os(macOS)
         let mtu = 1500
         #else
         let mtu = ProcessInfo.processInfo.isiOSAppOnMac ? 1500 : 9000
         #endif
-        let tun: JSON = ["type": "tun", "tag": "tun-in", "address": address, "mtu": mtu,
+        var tun: JSON = ["type": "tun", "tag": "tun-in", "address": address, "mtu": mtu,
                          "auto_route": true, "strict_route": true, "stack": "gvisor"]
+        var inbounds: [JSON] = []
+        #if os(macOS)
+        if let port = s.effectiveLocalProxyPort {
+            if s.systemProxy {
+                tun["platform"] = [
+                    "http_proxy": [
+                        "enabled": true,
+                        "server": "127.0.0.1",
+                        "server_port": port,
+                        "bypass_domain": ["127.0.0.1", "localhost", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "*.local"],
+                    ]
+                ]
+            }
+            inbounds.append(tun)
+            inbounds.append(["type": "mixed", "tag": "mixed-in", "listen": "127.0.0.1", "listen_port": port])
+        } else {
+            inbounds.append(tun)
+        }
+        #else
+        inbounds.append(tun)
+        #endif
 
         let config: JSON = [
             "log": ["level": "info"],
             // Reality rejects clients whose clock is off; don't trust the device clock.
             "ntp": ["enabled": true, "server": "ntp.aliyun.com", "server_port": 123, "interval": "30m", "domain_resolver": "dns-direct"],
             "dns": dns,
-            "inbounds": [tun],
+            "inbounds": inbounds,
             "outbounds": outbounds,
             "route": route,
-            "experimental": ["cache_file": ["enabled": true]],
+            "experimental": ["cache_file": ["enabled": true, "store_fakeip": useFakeIP]],
         ]
         let data = (try? JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys])) ?? Data()
         return String(data: data, encoding: .utf8) ?? "{}"
+    }
+
+    private static func normalizeCidr(_ raw: String) -> String {
+        let v = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if v.contains("/") { return v }
+        return v.contains(":") ? "\(v)/128" : "\(v)/32"
     }
 
     /// Writes the config where the tunnel extension reads it.

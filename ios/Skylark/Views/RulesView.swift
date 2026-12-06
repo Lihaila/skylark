@@ -27,13 +27,31 @@ struct RulesView: View {
                         Text("No custom rules").foregroundStyle(.secondary)
                     }
                     ForEach(store.state.rules) { r in
-                        HStack {
+                        HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.value)
                                 Text(r.type.label).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             actionBadge(r.action)
+                            #if os(macOS)
+                            Button(role: .destructive) {
+                                store.deleteRule(r.id)
+                                vpn.reload()
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.borderless)
+                            .help(String(localized: "Delete", bundle: .app))
+                            #endif
+                        }
+                        .contentShape(Rectangle())
+                        .contextMenu {
+                            Button("Delete", role: .destructive) {
+                                store.deleteRule(r.id)
+                                vpn.reload()
+                            }
                         }
                     }
                     .onDelete { idx in

@@ -109,7 +109,8 @@ final class TunnelPlatform: NSObject, LibboxPlatformInterfaceProtocol, LibboxCom
                IPv4Address(host) != nil || IPv6Address(host) != nil {
                 return host
             }
-            return "198.18.0.1"
+            // Avoid 198.18.0.0/15 so it never collides with FakeIP.
+            return "192.0.2.1"
         }()
         let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: remote)
         if options.getAutoRoute() {
@@ -126,6 +127,7 @@ final class TunnelPlatform: NSObject, LibboxPlatformInterfaceProtocol, LibboxCom
             if !dns.isEmpty {
                 let d = NEDNSSettings(servers: dns)
                 d.matchDomains = [""]   // every lookup goes through the tunnel's DNS
+                d.matchDomainsNoSearch = true
                 settings.dnsSettings = d
             }
 
@@ -149,8 +151,28 @@ final class TunnelPlatform: NSObject, LibboxPlatformInterfaceProtocol, LibboxCom
                 var routes: [NEIPv6Route] = []
                 if let it = options.getInet6RouteAddress() { while it.hasNext() { if let p = it.next() { routes.append(NEIPv6Route(destinationAddress: p.address(), networkPrefixLength: NSNumber(value: p.prefix()))) } } }
                 v6.includedRoutes = routes.isEmpty ? [NEIPv6Route.default()] : routes
+                var excluded: [NEIPv6Route] = []
+                if let it = options.getInet6RouteExcludeAddress() { while it.hasNext() { if let p = it.next() { excluded.append(NEIPv6Route(destinationAddress: p.address(), networkPrefixLength: NSNumber(value: p.prefix()))) } } }
+                v6.excludedRoutes = excluded
                 settings.ipv6Settings = v6
             }
+        }
+
+        if options.isHTTPProxyEnabled() {
+            let proxy = NEProxySettings()
+            let server = NEProxyServer(address: options.getHTTPProxyServer(), port: Int(options.getHTTPProxyServerPort()))
+            proxy.httpEnabled = true
+            proxy.httpServer = server
+            proxy.httpsEnabled = true
+            proxy.httpsServer = server
+            proxy.excludeSimpleHostnames = true
+            var bypass: [String] = []
+            if let it = options.getHTTPProxyBypassDomain() { while it.hasNext() { bypass.append(it.next()) } }
+            if !bypass.isEmpty { proxy.exceptionList = bypass }
+            var match: [String] = []
+            if let it = options.getHTTPProxyMatchDomain() { while it.hasNext() { match.append(it.next()) } }
+            if !match.isEmpty { proxy.matchDomains = match }
+            settings.proxySettings = proxy
         }
 
         let sem = DispatchSemaphore(value: 0)

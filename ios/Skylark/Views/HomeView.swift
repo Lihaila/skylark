@@ -9,25 +9,45 @@ struct HomeView: View {
     @State private var showingVPNDisclosure = false
     @AppStorage("vpnDisclosureAccepted") private var vpnDisclosureAccepted = false
 
+    #if os(macOS)
+    private let sectionSpacing: CGFloat = 14
+    private let outerRingSize: CGFloat = 160
+    private let innerButtonSize: CGFloat = 122
+    private let powerIconSize: CGFloat = 48
+    #else
+    private let sectionSpacing: CGFloat = 20
+    private let outerRingSize: CGFloat = 196
+    private let innerButtonSize: CGFloat = 148
+    private let powerIconSize: CGFloat = 58
+    #endif
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: sectionSpacing) {
                     brandHeader
                     if store.state.nodes.isEmpty {
                         welcome
                     } else {
-                        connectButton.padding(.top, 4)
-                        statusText
+                        VStack(spacing: 12) {
+                            connectButton
+                            statusText
+                        }
+                        .padding(.vertical, 2)
                         serverCard
                         modeCard
+                        #if os(macOS)
+                        if vpn.isOn, let port = store.state.settings.effectiveLocalProxyPort {
+                            localProxyCard(port: port)
+                        }
+                        #endif
                         if vpn.isOn { trafficRow }
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 560)
+                .padding(.top, 10)
+                .padding(.bottom, 20)
+                .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
             .background(Color.groupedBackground)
@@ -55,19 +75,29 @@ struct HomeView: View {
             Image("SkylarkLogo")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 42, height: 42)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .frame(width: 38, height: 38)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .shadow(color: Color.brand.opacity(0.2), radius: 6, y: 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Skylark")
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.bold))
                 Text("Encrypted VPN Client")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            if vpn.isOn {
+                HStack(spacing: 6) {
+                    Circle().fill(.green).frame(width: 7, height: 7)
+                    Text("Connected")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .cardSurface(radius: 999)
+            }
         }
-        .padding(.top, 4)
     }
 
     private var welcome: some View {
@@ -103,11 +133,18 @@ struct HomeView: View {
             }
         } label: {
             ZStack {
-                Circle().fill((on ? Color.brand : Color.gray).opacity(0.15)).frame(width: 200, height: 200)
-                Circle().fill(on ? Color.brand : Color.gray.opacity(0.7)).frame(width: 150, height: 150)
-                Image(systemName: "power").font(.system(size: 60, weight: .semibold)).foregroundStyle(.white)
+                Circle()
+                    .fill((on ? Color.brand : Color.gray).opacity(0.14))
+                    .frame(width: outerRingSize, height: outerRingSize)
+                Circle()
+                    .fill(on ? Color.brand : Color.gray.opacity(0.55))
+                    .frame(width: innerButtonSize, height: innerButtonSize)
+                    .shadow(color: (on ? Color.brand : .clear).opacity(0.35), radius: 14, y: 4)
+                Image(systemName: "power")
+                    .font(.system(size: powerIconSize, weight: .semibold))
+                    .foregroundStyle(.white)
             }
-            .scaleEffect(vpn.isBusy ? 1.06 : 1)
+            .scaleEffect(vpn.isBusy ? 1.05 : 1)
             .animation(vpn.isBusy ? .easeInOut(duration: 0.7).repeatForever(autoreverses: true) : .default, value: vpn.isBusy)
         }
         .buttonStyle(.plain)
@@ -116,7 +153,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var statusText: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             switch vpn.status {
             case .connected: Text("VPN Connected").font(.headline)
             case .connecting, .reasserting: Text("Connecting VPN…").font(.headline)
@@ -135,17 +172,26 @@ struct HomeView: View {
 
     private var serverCard: some View {
         Button(action: openServers) {
-            HStack {
+            HStack(spacing: 12) {
+                Image(systemName: "server.rack")
+                    .font(.title3)
+                    .foregroundStyle(Color.brand)
+                    .frame(width: 32, height: 32)
+                    .background(Color.brand.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Server").font(.caption).foregroundStyle(.secondary)
                     Text(store.state.selected?.name ?? String(localized: "No server yet", bundle: .app)).font(.headline).lineLimit(1)
-                    if let n = store.state.selected { Text(typeLabel(n.type)).font(.caption).foregroundStyle(.secondary) }
+                    if let n = store.state.selected {
+                        Text("\(typeLabel(n.type)) · \(n.server)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
                 }
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
-            .padding(16)
-            .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface()
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -160,6 +206,7 @@ struct HomeView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            .frame(maxWidth: .infinity)
             Group {
                 switch store.state.mode {
                 case .rule:
@@ -175,9 +222,51 @@ struct HomeView: View {
             }
             .font(.caption).foregroundStyle(.secondary)
         }
-        .padding(16)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
+
+    #if os(macOS)
+    private func localProxyCard(port: Int) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "terminal")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.brand)
+                .frame(width: 30, height: 30)
+                .background(Color.brand.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Local Proxy").font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Text("127.0.0.1:\(port)").font(.subheadline.weight(.medium).monospacedDigit())
+                    if store.state.settings.systemProxy {
+                        Text("System")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(Color.brand)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.brand.opacity(0.12), in: Capsule())
+                    }
+                }
+            }
+            Spacer()
+            Button {
+                if let cmd = store.state.settings.terminalProxyCommand {
+                    copyToClipboard(cmd)
+                    toast.show(String(localized: "Proxy command copied", bundle: .app))
+                }
+            } label: {
+                Label("Copy CLI", systemImage: "doc.on.doc")
+                    .font(.caption.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+    #endif
 
     private var trafficRow: some View {
         HStack(spacing: 12) {
@@ -193,7 +282,7 @@ struct HomeView: View {
             Text(formatBytes(total)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .padding(14)
+        .cardSurface()
     }
 }

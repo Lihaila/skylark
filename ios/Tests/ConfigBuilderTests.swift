@@ -100,15 +100,24 @@ final class ConfigBuilderTests: XCTestCase {
 
     func testTunAndClockSettings() throws {
         let c = try build()
-        let tun = try XCTUnwrap((c["inbounds"] as? [[String: Any]])?.first)
+        let inbounds = try XCTUnwrap(c["inbounds"] as? [[String: Any]])
+        let tun = try XCTUnwrap(inbounds.first)
         XCTAssertEqual(tun["stack"] as? String, "gvisor")
         #if os(macOS)
         XCTAssertEqual(tun["mtu"] as? Int, 1500, "macOS caps tunnel MTU at 1500")
+        XCTAssertTrue(inbounds.contains { ($0["type"] as? String) == "mixed" && ($0["listen_port"] as? Int) == 7890 })
+        let httpProxy = (tun["platform"] as? [String: Any])?["http_proxy"] as? [String: Any]
+        XCTAssertEqual(httpProxy?["enabled"] as? Bool, true)
+        XCTAssertEqual(httpProxy?["server_port"] as? Int, 7890)
         #else
         XCTAssertEqual(tun["mtu"] as? Int, 9000, "iPhone/iPad (and the simulator) use 9000; only the Mac caps it")
         #endif
-        XCTAssertEqual(tun["address"] as? [String], ["172.19.0.1/30"])
+        XCTAssertEqual(tun["address"] as? [String], ["172.19.0.1/30", "fdfe:dcba:9876::1/126"])
+        XCTAssertTrue(rules(c).contains { ($0["ip_version"] as? Int) == 6 && ($0["action"] as? String) == "reject" })
+        XCTAssertTrue(rules(c).contains { ($0["protocol"] as? String) == "quic" && ($0["action"] as? String) == "reject" })
         XCTAssertEqual((c["dns"] as? [String: Any])?["strategy"] as? String, "ipv4_only")
+        let dnsServers = ((c["dns"] as? [String: Any])?["servers"] as? [[String: Any]] ?? []).compactMap { $0["tag"] as? String }
+        XCTAssertTrue(dnsServers.contains("dns-fakeip"))
         XCTAssertEqual((c["ntp"] as? [String: Any])?["enabled"] as? Bool, true, "Reality needs an accurate clock")
     }
 
@@ -116,6 +125,21 @@ final class ConfigBuilderTests: XCTestCase {
         let c = try build { $0.settings.ipv6 = true }
         let tun = try XCTUnwrap((c["inbounds"] as? [[String: Any]])?.first)
         XCTAssertEqual((tun["address"] as? [String])?.count, 2)
+        XCTAssertFalse(rules(c).contains { ($0["ip_version"] as? Int) == 6 && ($0["action"] as? String) == "reject" })
         XCTAssertEqual((c["dns"] as? [String: Any])?["strategy"] as? String, "prefer_ipv4")
     }
+
+    func testBareIpCidrRuleGetsPrefix() throws {
+        let c = try build { $0.rules = [Rule(type: .ipCidr, value: "127.0.0.1", action: .direct)] }
+        XCTAssertTrue(rules(c).contains { ($0["ip_cidr"] as? [String]) == ["127.0.0.1/32"] })
+    }
+
+    #if os(macOS)
+    func testDisablingLocalProxyOmitsMixedInboundAndSystemProxy() throws {
+        let c = try build { $0.settings.localProxyPort = 0 }
+        let inbounds = try XCTUnwrap(c["inbounds"] as? [[String: Any]])
+        XCTAssertFalse(inbounds.contains { ($0["type"] as? String) == "mixed" })
+        XCTAssertNil(inbounds.first?["platform"])
+    }
+    #endif
 }

@@ -117,8 +117,17 @@ final class VPNController: ObservableObject {
         } else if new == .disconnected || new == .invalid {
             connectedDate = nil
             stopTraffic()
-            if old != .disconnected, let msg = try? String(contentsOf: AppGroup.errorURL, encoding: .utf8), !msg.isEmpty {
-                error = msg
+            if old != .disconnected {
+                if let msg = try? String(contentsOf: AppGroup.errorURL, encoding: .utf8), !msg.isEmpty {
+                    error = msg
+                } else if old == .connecting, let conn = manager?.connection {
+                    conn.fetchLastDisconnectError { [weak self] err in
+                        guard let err else { return }
+                        Task { @MainActor in
+                            if self?.error == nil { self?.error = err.localizedDescription }
+                        }
+                    }
+                }
             }
         }
     }

@@ -23,16 +23,17 @@ struct SkylarkApp: App {
                 .environmentObject(language)
                 .environment(\.locale, language.locale)
                 .id(language.current)
-                .frame(minWidth: 460, idealWidth: 520, minHeight: 580, idealHeight: 680)
+                .frame(minWidth: 440, idealWidth: 480, minHeight: 600, idealHeight: 680)
                 .onOpenURL { url in Task { toast.show(await Importer.importText(url.absoluteString).message) } }
         }
-        .defaultSize(width: 500, height: 660)
+        .defaultSize(width: 480, height: 680)
         .windowResizability(.contentMinSize)
 
         MenuBarExtra {
             MacMenuBarView()
                 .environmentObject(store)
                 .environmentObject(vpn)
+                .environmentObject(toast)
                 .environmentObject(language)
                 .environment(\.locale, language.locale)
         } label: {
@@ -110,12 +111,16 @@ private struct MacMainWindowContent: View {
 private struct MacMenuBarView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var vpn: VPNController
+    @EnvironmentObject var toast: Toast
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         if vpn.isOn {
             Text(store.state.selected.map { String(localized: "VPN Connected · \($0.name)", bundle: .app) } ?? String(localized: "VPN Connected", bundle: .app))
             Text("↑ \(formatBytes(vpn.traffic.up))/s   ↓ \(formatBytes(vpn.traffic.down))/s")
+            if let port = store.state.settings.effectiveLocalProxyPort {
+                Text("127.0.0.1:\(port)")
+            }
         } else {
             Text(vpn.isBusy ? String(localized: "Connecting VPN…", bundle: .app) : String(localized: "Disconnected", bundle: .app))
         }
@@ -126,6 +131,13 @@ private struct MacMenuBarView: View {
             vpn.toggle()
         }
         .disabled(vpn.isBusy || (!vpn.isOn && store.state.selected == nil))
+
+        if let cmd = store.state.settings.terminalProxyCommand {
+            Button(String(localized: "Copy Proxy Command", bundle: .app)) {
+                copyToClipboard(cmd)
+                toast.show(String(localized: "Proxy command copied", bundle: .app))
+            }
+        }
 
         Menu(String(localized: "Mode", bundle: .app)) {
             modeItem(.rule, String(localized: "Smart", bundle: .app))
@@ -250,13 +262,26 @@ extension Color {
     #if os(macOS)
     static let groupedBackground = Color(nsColor: .windowBackgroundColor)
     static let card = Color(nsColor: .controlBackgroundColor)
+    static let cardBorder = Color.primary.opacity(0.08)
     #else
     static let groupedBackground = Color(uiColor: .systemGroupedBackground)
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
+    static let cardBorder = Color.primary.opacity(0.06)
     #endif
 }
 
 extension View {
+    func cardSurface(radius: CGFloat = 14) -> some View {
+        #if os(macOS)
+        self
+            .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 1))
+        #else
+        self
+            .background(Color.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+        #endif
+    }
+
     @ViewBuilder func disableAutoInput() -> some View {
         #if os(iOS)
         self.textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -320,6 +345,15 @@ func formatBytes(_ b: Int64) -> String {
     case ..<(1024 * 1024 * 1024): String(format: "%.1f MB", Double(b) / 1_048_576)
     default: String(format: "%.2f GB", Double(b) / 1_073_741_824)
     }
+}
+
+func copyToClipboard(_ text: String) {
+    #if os(macOS)
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(text, forType: .string)
+    #else
+    UIPasteboard.general.string = text
+    #endif
 }
 
 /// Paste and scan, used on Home (empty state) and on Servers.

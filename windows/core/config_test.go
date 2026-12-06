@@ -167,13 +167,40 @@ func TestTunAndClockSettings(t *testing.T) {
 	tun := m(c["inbounds"].([]any)[0])
 	eq(t, tun["stack"], "gvisor")
 	eq(t, tun["mtu"], 9000)
-	eq(t, strs(tun["address"]), []string{"172.19.0.1/30"})
+	eq(t, strs(tun["address"]), []string{"172.19.0.1/30", "fdfe:dcba:9876::1/126"})
+	if hasRule(c, func(r map[string]any) bool { return r["ip_version"] == float64(6) && r["action"] == "reject" }) < 0 {
+		t.Error("expected IPv6 reject rule when IPv6 is off")
+	}
+	if hasRule(c, func(r map[string]any) bool { return r["protocol"] == "quic" && r["action"] == "reject" }) < 0 {
+		t.Error("expected QUIC reject rule when proxying")
+	}
 	eq(t, m(c["dns"])["strategy"], "ipv4_only")
+	hasFakeIP := false
+	for _, x := range m(c["dns"])["servers"].([]any) {
+		if m(x)["tag"] == "dns-fakeip" {
+			hasFakeIP = true
+		}
+	}
+	if !hasFakeIP {
+		t.Error("expected dns-fakeip server")
+	}
 	eq(t, m(c["ntp"])["enabled"], true)
 }
 
 func TestIPv6AddsAddressAndPrefersV4(t *testing.T) {
 	c := build(t, func(s *AppState) { s.Settings.IPv6 = true })
 	eq(t, len(strs(m(c["inbounds"].([]any)[0])["address"])), 2)
+	if hasRule(c, func(r map[string]any) bool { return r["ip_version"] == float64(6) && r["action"] == "reject" }) >= 0 {
+		t.Error("IPv6 reject rule must not be present when IPv6 is enabled")
+	}
 	eq(t, m(c["dns"])["strategy"], "prefer_ipv4")
+}
+
+func TestBareIpCidrRuleGetsPrefix(t *testing.T) {
+	c := build(t, func(s *AppState) {
+		s.Rules = []Rule{{ID: "1", Type: IPCIDR, Value: "127.0.0.1", Action: ActionDirect}}
+	})
+	if hasRule(c, func(r map[string]any) bool { return reflect.DeepEqual(strs(r["ip_cidr"]), []string{"127.0.0.1/32"}) }) < 0 {
+		t.Error("bare IPv4 rule must be normalized to /32")
+	}
 }
