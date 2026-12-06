@@ -137,7 +137,12 @@ final class VPNController: ObservableObject {
     private func startTraffic() {
         guard commandClient == nil else { return }
         NetworkUtil.ensureLibboxSetup()
-        let handler = TrafficHandler { [weak self] t in Task { @MainActor in self?.traffic = t } }
+        let handler = TrafficHandler { [weak self] t in
+            Task { @MainActor in
+                guard let self, self.traffic != t else { return }
+                self.traffic = t
+            }
+        }
         let options = LibboxCommandClientOptions()
         options.addCommand(LibboxCommandStatus)
         options.statusInterval = 1_000_000_000
