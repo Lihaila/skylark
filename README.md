@@ -36,6 +36,10 @@ Skylark is not available in mainland China or France.
 
 Feature details vary a little by platform. The description above follows the Android app.
 
+## Tips
+
+- **Large file transfers:** While connected, all device traffic passes through Skylark's local VPN tunnel — even when routed direct or in Direct mode. This is fast enough for browsing and streaming, but large file uploads, downloads or local network transfers can be slower. Disconnect Skylark temporarily while transferring large files, then reconnect when done. On Android, you can also exclude specific apps via Per-app proxy.
+
 ## Privacy
 
 No account, ads, analytics or tracking. Your servers and settings stay on your device.
