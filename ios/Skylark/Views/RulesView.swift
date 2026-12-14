@@ -108,7 +108,7 @@ struct CountryPicker: View {
 
     private func row(_ code: String, _ label: String) -> some View {
         Button {
-            store.update { $0.settings.homeCountry = code }
+            store.update { $0.settings.setHomeCountry(code) }
             Task {
                 if !code.isEmpty, code != "CN" { await Country.ensureGeoip(code) }
                 vpn.reload()

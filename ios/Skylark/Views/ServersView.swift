@@ -72,7 +72,7 @@ struct ServersView: View {
             .navigationTitle("Servers")
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { latency.testAll(store.state.nodes, directDns: store.state.settings.directDns) } label: { Image(systemName: "speedometer") }
+                    Button { latency.testAll(store.state.nodes, directDns: store.state.settings.effectiveDirectDns) } label: { Image(systemName: "speedometer") }
                         .accessibilityLabel("Test speed")
                     if !store.state.subs.isEmpty {
                         Button { Task { await updateAll() } } label: {

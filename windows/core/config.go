@@ -8,6 +8,16 @@ import (
 	"strings"
 )
 
+// Supplementary WeChat domains not yet present in the bundled geosite-cn.srs.
+var extraChinaDomains = []string{"wechatos.net", "wechatpay.com"}
+
+// Private/link-local LAN subnets excluded from TUN (avoiding 172.19.0.1/30, 198.18.0.0/15, fc00::/18, fdfe:dcba:9876::1/126).
+var lanExcludeCIDRs = []string{
+	"10.0.0.0/8", "169.254.0.0/16",
+	"172.16.0.0/15", "172.18.0.0/16", "172.20.0.0/14", "172.24.0.0/13",
+	"192.168.0.0/16", "fe80::/10",
+}
+
 // BuildConfig turns the app's simple settings into a complete sing-box config. Port of the iOS
 // ConfigBuilder (no ad blocking, no per-app proxy). rulesDir holds the .srs rule sets.
 // clashAddr/clashSecret are the local API used for traffic stats ("" = none).
@@ -81,11 +91,19 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 		}
 	}
 
-	// route
-	rules := []obj{{"action": "sniff"}, {"protocol": "dns", "action": "hijack-dns"}, {"ip_is_private": true, "outbound": "direct"}}
+	// route: DNS hijack, IPv6 reject, and private-LAN direct run before sniff so pre-match
+	// rejects IPv6 on SYN (instant IPv4 fallback for dual-stack apps like WeChat) and avoids sniffing LAN/DNS.
+	rules := []obj{
+		{"protocol": "dns", "action": "hijack-dns"},
+		{"port": 53, "action": "hijack-dns"},
+	}
 	if !s.IPv6 {
 		// Claim IPv6 on TUN and reject it cleanly so IPv6 never leaks out the physical interface.
 		rules = append(rules, obj{"ip_version": 6, "action": "reject"})
+	}
+	rules = append(rules, obj{"ip_is_private": true, "outbound": "direct"})
+	if mode != ModeDirect {
+		rules = append(rules, obj{"action": "sniff", "sniffer": []string{"http", "tls", "quic"}, "timeout": "100ms"})
 	}
 	dnsRules := []obj{}
 	if usingRules {
@@ -140,7 +158,9 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 		}
 		if bypassChina {
 			rules = append(rules, obj{"rule_set": []string{"geosite-cn", "geoip-cn"}, "outbound": "direct"})
+			rules = append(rules, obj{"domain_suffix": extraChinaDomains, "outbound": "direct"})
 			dnsRules = append(dnsRules, obj{"rule_set": "geosite-cn", "server": "dns-direct"})
+			dnsRules = append(dnsRules, obj{"domain_suffix": extraChinaDomains, "server": "dns-direct"})
 		}
 	}
 	useFakeIP := mode != ModeDirect && hasProxy
@@ -156,7 +176,11 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 		"auto_detect_interface": true, "default_domain_resolver": "dns-direct"}
 
 	// dns
-	dnsServers := []obj{{"type": "udp", "tag": "dns-direct", "server": s.DirectDNS}}
+	directDNS := strings.TrimSpace(s.DirectDNS)
+	if directDNS == "" || (bypassChina && !s.DirectDNSCustomized && directDNS == DefaultDirectDNSGlobal) {
+		directDNS = DefaultDirectDNS(home)
+	}
+	dnsServers := []obj{{"type": "udp", "tag": "dns-direct", "server": directDNS}}
 	if hasProxy {
 		dnsServers = append(dnsServers, obj{"type": "https", "tag": "dns-remote", "server": s.RemoteDNS, "detour": "proxy"})
 	}
@@ -177,12 +201,15 @@ func BuildConfig(state AppState, home, rulesDir, clashAddr, clashSecret string) 
 	if s.IPv6 {
 		strategy = "prefer_ipv4"
 	}
-	dns := obj{"servers": dnsServers, "rules": dnsRules, "final": dnsFinal, "strategy": strategy}
+	// reverse_mapping restores domain names for direct-resolved IPs (e.g. WeChat MMTLS without TLS SNI).
+	dns := obj{"servers": dnsServers, "rules": dnsRules, "final": dnsFinal, "strategy": strategy, "reverse_mapping": true}
 
 	// tun: always include an IPv6 address so the tunnel claims ::/0 (rejected above when IPv6 is off).
+	// mixed stack uses the OS native kernel TCP stack + gVisor UDP for high-throughput desktop transfers.
 	address := []string{"172.19.0.1/30", "fdfe:dcba:9876::1/126"}
-	tun := obj{"type": "tun", "tag": "tun-in", "interface_name": "Skylark", "address": address, "mtu": 9000,
-		"auto_route": true, "strict_route": true, "stack": "gvisor"}
+	tun := obj{"type": "tun", "tag": "tun-in", "interface_name": "Skylark", "address": address, "mtu": 65535,
+		"route_exclude_address": lanExcludeCIDRs,
+		"auto_route": true, "strict_route": true, "stack": "mixed"}
 
 	experimental := obj{"cache_file": obj{"enabled": true, "store_fakeip": useFakeIP}}
 	if clashAddr != "" {

@@ -15,6 +15,14 @@ import java.io.File
 object ConfigBuilder {
 
     private val bundledRuleSets = listOfNotNull("geosite-cn", "geoip-cn", if (BuildConfig.AD_BLOCK) "geosite-category-ads-all" else null)
+    // Supplementary WeChat domains not yet present in the bundled geosite-cn.srs.
+    private val extraChinaDomains = listOf("wechatos.net", "wechatpay.com")
+    // Private/link-local LAN subnets excluded from TUN (avoiding 172.19.0.1/30, 198.18.0.0/15, fc00::/18, fdfe:dcba:9876::1/126).
+    private val lanExcludeCidrs = listOf(
+        "10.0.0.0/8", "169.254.0.0/16",
+        "172.16.0.0/15", "172.18.0.0/16", "172.20.0.0/14", "172.24.0.0/13",
+        "192.168.0.0/16", "fe80::/10",
+    )
 
     /** Copies the bundled rule sets out of assets so sing-box can read them as local files. */
     fun ruleDir(context: Context): File {
@@ -67,13 +75,18 @@ object ConfigBuilder {
         }
 
         // ---------- route ----------
+        // DNS hijack, IPv6 reject, and private-LAN direct run before sniff so pre-match rejects
+        // IPv6 on SYN (instant IPv4 fallback for dual-stack apps like WeChat) and avoids sniffing LAN/DNS.
         val rules = JSONArray()
-        rules.put(JSONObject().put("action", "sniff"))
         rules.put(JSONObject().put("protocol", "dns").put("action", "hijack-dns"))
-        rules.put(JSONObject().put("ip_is_private", true).put("outbound", "direct"))
+        rules.put(JSONObject().put("port", 53).put("action", "hijack-dns"))
         if (!s.ipv6) {
             // Claim IPv6 on TUN and reject it cleanly so IPv6 never leaks out the physical interface.
             rules.put(JSONObject().put("ip_version", 6).put("action", "reject"))
+        }
+        rules.put(JSONObject().put("ip_is_private", true).put("outbound", "direct"))
+        if (mode != Mode.DIRECT) {
+            rules.put(JSONObject().put("action", "sniff").put("sniffer", JSONArray(listOf("http", "tls", "quic"))).put("timeout", "100ms"))
         }
 
         val dnsRules = JSONArray()
@@ -111,7 +124,9 @@ object ConfigBuilder {
             }
             if (bypassChina) {
                 rules.put(JSONObject().put("rule_set", JSONArray(listOf("geosite-cn", "geoip-cn"))).put("outbound", "direct"))
+                rules.put(JSONObject().put("domain_suffix", JSONArray(extraChinaDomains)).put("outbound", "direct"))
                 dnsRules.put(JSONObject().put("rule_set", "geosite-cn").put("server", "dns-direct"))
+                dnsRules.put(JSONObject().put("domain_suffix", JSONArray(extraChinaDomains)).put("server", "dns-direct"))
             }
         }
         val useFakeIP = mode != Mode.DIRECT && node != null
@@ -129,7 +144,7 @@ object ConfigBuilder {
 
         // ---------- dns ----------
         val dnsServers = JSONArray()
-            .put(JSONObject().put("type", "udp").put("tag", "dns-direct").put("server", s.directDns))
+            .put(JSONObject().put("type", "udp").put("tag", "dns-direct").put("server", s.effectiveDirectDns))
         if (node != null) {
             dnsServers.put(JSONObject().put("type", "https").put("tag", "dns-remote").put("server", s.remoteDns).put("detour", "proxy"))
         }
@@ -145,6 +160,8 @@ object ConfigBuilder {
             .put("rules", dnsRules)
             .put("final", if (mode == Mode.DIRECT || node == null) "dns-direct" else "dns-remote")
             .put("strategy", if (s.ipv6) "prefer_ipv4" else "ipv4_only")
+            // Restore domain names for direct-resolved IPs (e.g. WeChat MMTLS without TLS SNI).
+            .put("reverse_mapping", true)
 
         // ---------- tun ----------
         // Always include an IPv6 address so the tunnel claims ::/0 (rejected above when IPv6 is off).
@@ -153,6 +170,7 @@ object ConfigBuilder {
             .put("type", "tun").put("tag", "tun-in")
             .put("address", address)
             .put("mtu", 9000)
+            .put("route_exclude_address", JSONArray(lanExcludeCidrs))
             // The "system" stack's local TCP relay stalls on some phones (Pixel 8a); gVisor is self-contained.
             .put("stack", "gvisor")
             .put("auto_route", true)

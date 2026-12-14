@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -65,24 +66,57 @@ type Rule struct {
 	Action RuleAction `json:"action"`
 }
 
+const (
+	DefaultDirectDNSGlobal = "1.1.1.1"
+	DefaultDirectDNSChina  = "223.5.5.5"
+)
+
+func DefaultDirectDNS(homeCountry string) string {
+	if NormalizeCountry(homeCountry) == "CN" {
+		return DefaultDirectDNSChina
+	}
+	return DefaultDirectDNSGlobal
+}
+
 type Settings struct {
 	// ISO country code for Smart mode direct routing; empty means off (no country bypass).
-	HomeCountry string `json:"homeCountry"`
-	IPv6        bool   `json:"ipv6"`
-	RemoteDNS   string `json:"remoteDns"`
-	DirectDNS   string `json:"directDns"`
-	Language    string `json:"language"` // "", "en", "zh-Hans", "zh-Hant"
+	HomeCountry         string `json:"homeCountry"`
+	IPv6                bool   `json:"ipv6"`
+	RemoteDNS           string `json:"remoteDns"`
+	DirectDNS           string `json:"directDns"`
+	DirectDNSCustomized bool   `json:"directDnsCustomized"`
+	Language            string `json:"language"` // "", "en", "zh-Hans", "zh-Hant"
+}
+
+func (s Settings) EffectiveDirectDNS() string {
+	trimmed := strings.TrimSpace(s.DirectDNS)
+	fallback := DefaultDirectDNS(s.HomeCountry)
+	if trimmed == "" {
+		return fallback
+	}
+	if !s.DirectDNSCustomized && NormalizeCountry(s.HomeCountry) == "CN" && trimmed == DefaultDirectDNSGlobal {
+		return DefaultDirectDNSChina
+	}
+	return trimmed
+}
+
+func (s *Settings) SetHomeCountry(code string) {
+	s.HomeCountry = NormalizeCountry(code)
+	if !s.DirectDNSCustomized {
+		s.DirectDNS = DefaultDirectDNS(s.HomeCountry)
+	}
 }
 
 func (s *Settings) UnmarshalJSON(data []byte) error {
 	var raw struct {
-		HomeCountry string `json:"homeCountry"`
-		BypassHome  *bool  `json:"bypassHome"`
-		BypassChina bool   `json:"bypassChina"`
-		IPv6        bool   `json:"ipv6"`
-		RemoteDNS   string `json:"remoteDns"`
-		DirectDNS   string `json:"directDns"`
-		Language    string `json:"language"`
+		HomeCountry         string `json:"homeCountry"`
+		BypassHome          *bool  `json:"bypassHome"`
+		BypassChina         bool   `json:"bypassChina"`
+		IPv6                bool   `json:"ipv6"`
+		RemoteDNS           string `json:"remoteDns"`
+		DirectDNS           string `json:"directDns"`
+		DirectDNSCustomized *bool  `json:"directDnsCustomized"`
+		Language            string `json:"language"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
@@ -102,7 +136,23 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 	s.HomeCountry = home
 	s.IPv6 = raw.IPv6
 	s.RemoteDNS = raw.RemoteDNS
-	s.DirectDNS = raw.DirectDNS
+	rawDirect := strings.TrimSpace(raw.DirectDNS)
+	fallback := DefaultDirectDNS(home)
+	if raw.DirectDNSCustomized != nil {
+		if rawDirect == "" {
+			s.DirectDNS = fallback
+		} else {
+			s.DirectDNS = rawDirect
+		}
+		s.DirectDNSCustomized = *raw.DirectDNSCustomized
+	} else if rawDirect == "" || (home == "CN" && rawDirect == DefaultDirectDNSGlobal) {
+		// Upgrade v1.1.0–v1.1.2 CN users off Cloudflare UDP 53 onto mainland Alibaba DNS.
+		s.DirectDNS = fallback
+		s.DirectDNSCustomized = false
+	} else {
+		s.DirectDNS = rawDirect
+		s.DirectDNSCustomized = rawDirect != fallback
+	}
 	s.Language = raw.Language
 	return nil
 }

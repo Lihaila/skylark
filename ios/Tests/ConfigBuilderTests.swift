@@ -44,6 +44,38 @@ final class ConfigBuilderTests: XCTestCase {
         let sets = (route(c)["rule_set"] as? [[String: Any]] ?? []).compactMap { $0["tag"] as? String }
         XCTAssertTrue(sets.contains("geosite-cn") && sets.contains("geoip-cn"))
         XCTAssertFalse(rules(c).contains { ($0["domain_suffix"] as? [String]) == [".cn"] })
+        XCTAssertTrue(rules(c).contains { ($0["domain_suffix"] as? [String])?.contains("wechatos.net") == true && $0["outbound"] as? String == "direct" })
+        let dnsServers = (c["dns"] as? [String: Any])?["servers"] as? [[String: Any]] ?? []
+        let directDns = dnsServers.first { $0["tag"] as? String == "dns-direct" }
+        XCTAssertEqual(directDns?["server"] as? String, "223.5.5.5", "CN direct country should default direct DNS to Alibaba DNS")
+    }
+
+    func testChinaDirectDnsMigrationAndCustomization() throws {
+        // Legacy v1.1.2 CN user with uncustomized 1.1.1.1 upgrades automatically to 223.5.5.5.
+        let legacyCn = Data(#"{"homeCountry":"CN","directDns":"1.1.1.1"}"#.utf8)
+        let s1 = try JSONDecoder().decode(Settings.self, from: legacyCn)
+        XCTAssertEqual(s1.directDns, "223.5.5.5")
+        XCTAssertFalse(s1.directDnsCustomized)
+
+        // Switching country updates uncustomized direct DNS automatically.
+        var s2 = s1
+        s2.setHomeCountry("US")
+        XCTAssertEqual(s2.directDns, "1.1.1.1")
+        s2.setHomeCountry("CN")
+        XCTAssertEqual(s2.directDns, "223.5.5.5")
+
+        // User-customized DNS is always preserved.
+        let customCn = Data(#"{"homeCountry":"CN","directDns":"119.29.29.29"}"#.utf8)
+        var s3 = try JSONDecoder().decode(Settings.self, from: customCn)
+        XCTAssertEqual(s3.directDns, "119.29.29.29")
+        XCTAssertTrue(s3.directDnsCustomized)
+        s3.setHomeCountry("US")
+        XCTAssertEqual(s3.directDns, "119.29.29.29")
+
+        // Explicitly choosing 1.1.1.1 while in CN is preserved when directDnsCustomized is true.
+        let explicitCloudflare = Data(#"{"homeCountry":"CN","directDns":"1.1.1.1","directDnsCustomized":true}"#.utf8)
+        let s4 = try JSONDecoder().decode(Settings.self, from: explicitCloudflare)
+        XCTAssertEqual(s4.effectiveDirectDns, "1.1.1.1")
     }
 
     func testLegacySettingsMigration() throws {
@@ -70,6 +102,7 @@ final class ConfigBuilderTests: XCTestCase {
         let c = try build { $0.mode = .direct }
         XCTAssertEqual(route(c)["final"] as? String, "direct")
         XCTAssertEqual((c["dns"] as? [String: Any])?["final"] as? String, "dns-direct")
+        XCTAssertFalse(rules(c).contains { $0["action"] as? String == "sniff" }, "Direct mode should not sniff connections")
     }
 
     func testNoServerFallsBackToDirect() throws {
@@ -103,20 +136,30 @@ final class ConfigBuilderTests: XCTestCase {
         let inbounds = try XCTUnwrap(c["inbounds"] as? [[String: Any]])
         let tun = try XCTUnwrap(inbounds.first)
         XCTAssertEqual(tun["stack"] as? String, "gvisor")
+        XCTAssertEqual(tun["mtu"] as? Int, 4064, "Apple Network Extension utun optimal MTU is 4064")
+        let excluded = tun["route_exclude_address"] as? [String] ?? []
+        XCTAssertTrue(excluded.contains("192.168.0.0/16") && excluded.contains("10.0.0.0/8") && excluded.contains("fe80::/10"))
+        XCTAssertFalse(excluded.contains("172.16.0.0/12"), "must not overlap TUN 172.19.0.1/30")
+        XCTAssertFalse(excluded.contains("fc00::/7"), "must not overlap FakeIP fc00::/18 or TUN IPv6")
         #if os(macOS)
-        XCTAssertEqual(tun["mtu"] as? Int, 1500, "macOS caps tunnel MTU at 1500")
         XCTAssertTrue(inbounds.contains { ($0["type"] as? String) == "mixed" && ($0["listen_port"] as? Int) == 7890 })
         let httpProxy = (tun["platform"] as? [String: Any])?["http_proxy"] as? [String: Any]
         XCTAssertEqual(httpProxy?["enabled"] as? Bool, true)
         XCTAssertEqual(httpProxy?["server_port"] as? Int, 7890)
-        #else
-        XCTAssertEqual(tun["mtu"] as? Int, 9000, "iPhone/iPad (and the simulator) use 9000; only the Mac caps it")
         #endif
         XCTAssertEqual(tun["address"] as? [String], ["172.19.0.1/30", "fdfe:dcba:9876::1/126"])
-        XCTAssertTrue(rules(c).contains { ($0["ip_version"] as? Int) == 6 && ($0["action"] as? String) == "reject" })
-        XCTAssertTrue(rules(c).contains { ($0["protocol"] as? String) == "quic" && ($0["action"] as? String) == "reject" })
-        XCTAssertEqual((c["dns"] as? [String: Any])?["strategy"] as? String, "ipv4_only")
-        let dnsServers = ((c["dns"] as? [String: Any])?["servers"] as? [[String: Any]] ?? []).compactMap { $0["tag"] as? String }
+        let r = rules(c)
+        let v6Idx = try XCTUnwrap(r.firstIndex { ($0["ip_version"] as? Int) == 6 && ($0["action"] as? String) == "reject" })
+        let privIdx = try XCTUnwrap(r.firstIndex { ($0["ip_is_private"] as? Bool) == true && ($0["outbound"] as? String) == "direct" })
+        let sniffIdx = try XCTUnwrap(r.firstIndex { ($0["action"] as? String) == "sniff" })
+        XCTAssertTrue(v6Idx < sniffIdx && privIdx < sniffIdx, "IPv6 reject and private direct must precede sniff for fast pre-match")
+        XCTAssertEqual(r[sniffIdx]["sniffer"] as? [String], ["http", "tls", "quic"])
+        XCTAssertEqual(r[sniffIdx]["timeout"] as? String, "100ms")
+        XCTAssertTrue(r.contains { ($0["protocol"] as? String) == "quic" && ($0["action"] as? String) == "reject" })
+        let dns = c["dns"] as? [String: Any] ?? [:]
+        XCTAssertEqual(dns["strategy"] as? String, "ipv4_only")
+        XCTAssertEqual(dns["reverse_mapping"] as? Bool, true)
+        let dnsServers = (dns["servers"] as? [[String: Any]] ?? []).compactMap { $0["tag"] as? String }
         XCTAssertTrue(dnsServers.contains("dns-fakeip"))
         XCTAssertEqual((c["ntp"] as? [String: Any])?["enabled"] as? Bool, true, "Reality needs an accurate clock")
     }

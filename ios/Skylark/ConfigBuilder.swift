@@ -5,6 +5,14 @@ import Foundation
 enum ConfigBuilder {
     typealias JSON = [String: Any]
     private static let bundled = ["geosite-cn", "geoip-cn"]
+    // Supplementary WeChat domains not yet present in the bundled geosite-cn.srs.
+    private static let extraChinaDomains = ["wechatos.net", "wechatpay.com"]
+    // Private/link-local LAN subnets excluded from TUN (avoiding 172.19.0.1/30, 198.18.0.0/15, fc00::/18, fdfe:dcba:9876::1/126).
+    private static let lanExcludeCidrs = [
+        "10.0.0.0/8", "169.254.0.0/16",
+        "172.16.0.0/15", "172.18.0.0/16", "172.20.0.0/14", "172.24.0.0/13",
+        "192.168.0.0/16", "fe80::/10",
+    ]
 
     /// Copies the bundled rule sets into the App Group so the tunnel extension can read them.
     static func prepareRules() {
@@ -61,11 +69,19 @@ enum ConfigBuilder {
             }
         }
 
-        // route
-        var rules: [JSON] = [["action": "sniff"], ["protocol": "dns", "action": "hijack-dns"], ["ip_is_private": true, "outbound": "direct"]]
+        // route: DNS hijack, IPv6 reject, and private-LAN direct run before sniff so pre-match
+        // rejects IPv6 on SYN (instant IPv4 fallback for dual-stack apps like WeChat) and avoids sniffing LAN/DNS.
+        var rules: [JSON] = [
+            ["protocol": "dns", "action": "hijack-dns"],
+            ["port": 53, "action": "hijack-dns"],
+        ]
         if !s.ipv6 {
             // Claim IPv6 on TUN and reject it cleanly so IPv6 never leaks out the physical interface.
             rules.append(["ip_version": 6, "action": "reject"])
+        }
+        rules.append(["ip_is_private": true, "outbound": "direct"])
+        if mode != .direct {
+            rules.append(["action": "sniff", "sniffer": ["http", "tls", "quic"], "timeout": "100ms"])
         }
         var dnsRules: [JSON] = []
         if usingRules {
@@ -100,7 +116,9 @@ enum ConfigBuilder {
             }
             if bypassChina {
                 rules.append(["rule_set": ["geosite-cn", "geoip-cn"], "outbound": "direct"])
+                rules.append(["domain_suffix": extraChinaDomains, "outbound": "direct"])
                 dnsRules.append(["rule_set": "geosite-cn", "server": "dns-direct"])
+                dnsRules.append(["domain_suffix": extraChinaDomains, "server": "dns-direct"])
             }
         }
         let useFakeIP = mode != .direct && hasProxy
@@ -112,7 +130,7 @@ enum ConfigBuilder {
                            "auto_detect_interface": true, "default_domain_resolver": "dns-direct"]
 
         // dns
-        var dnsServers: [JSON] = [["type": "udp", "tag": "dns-direct", "server": s.directDns]]
+        var dnsServers: [JSON] = [["type": "udp", "tag": "dns-direct", "server": s.effectiveDirectDns]]
         if hasProxy { dnsServers.append(["type": "https", "tag": "dns-remote", "server": s.remoteDns, "detour": "proxy"]) }
         if useFakeIP {
             var fakeip: JSON = ["type": "fakeip", "tag": "dns-fakeip", "inet4_range": "198.18.0.0/15"]
@@ -124,17 +142,17 @@ enum ConfigBuilder {
         }
         let dns: JSON = ["servers": dnsServers, "rules": dnsRules,
                          "final": (mode == .direct || !hasProxy) ? "dns-direct" : "dns-remote",
-                         "strategy": s.ipv6 ? "prefer_ipv4" : "ipv4_only"]
+                         "strategy": s.ipv6 ? "prefer_ipv4" : "ipv4_only",
+                         // Restore domain names for direct-resolved IPs (e.g. WeChat MMTLS without TLS SNI).
+                         "reverse_mapping": true]
 
         // tun: always include an IPv6 address so the tunnel claims ::/0 (rejected above when IPv6 is off).
+        // Apple Network Extension utun peaks at 4064 bytes (4096 - UTUN_IF_HEADROOM_SIZE); >4064 triggers
+        // chained mbuf slowdowns on iOS and 1500 needlessly multiplies per-packet overhead on macOS.
         let address = ["172.19.0.1/30", "fdfe:dcba:9876::1/126"]
-        // macOS tunnels max out far below the 9000 bytes iPhone and iPad accept.
-        #if os(macOS)
-        let mtu = 1500
-        #else
-        let mtu = ProcessInfo.processInfo.isiOSAppOnMac ? 1500 : 9000
-        #endif
+        let mtu = 4064
         var tun: JSON = ["type": "tun", "tag": "tun-in", "address": address, "mtu": mtu,
+                         "route_exclude_address": lanExcludeCidrs,
                          "auto_route": true, "strict_route": true, "stack": "gvisor"]
         var inbounds: [JSON] = []
         #if os(macOS)

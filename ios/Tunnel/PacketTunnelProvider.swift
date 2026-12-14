@@ -114,12 +114,8 @@ final class TunnelPlatform: NSObject, LibboxPlatformInterfaceProtocol, LibboxCom
         }()
         let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: remote)
         if options.getAutoRoute() {
-            // macOS tunnels reject the 9000-byte MTU that iPhone and iPad accept.
-            #if os(macOS)
-            let mtu = min(options.getMTU(), 1500)
-            #else
-            let mtu = ProcessInfo.processInfo.isiOSAppOnMac ? min(options.getMTU(), 1500) : options.getMTU()
-            #endif
+            // Apple Network Extension utun performance drops sharply above 4064 (4096 - UTUN_IF_HEADROOM_SIZE).
+            let mtu = min(options.getMTU(), 4064)
             settings.mtu = NSNumber(value: mtu)
 
             var dns: [String] = []

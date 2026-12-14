@@ -38,7 +38,7 @@ Feature details vary a little by platform. The description above follows the And
 
 ## Tips
 
-- **Large file transfers:** While connected, all device traffic passes through Skylark's local VPN tunnel — even when routed direct or in Direct mode. This is fast enough for browsing and streaming, but large file uploads, downloads or local network transfers can be slower. Disconnect Skylark temporarily while transferring large files, then reconnect when done. On Android, you can also exclude specific apps via Per-app proxy.
+- **Large file transfers:** While connected, internet traffic passes through Skylark's local VPN tunnel — even when routed direct or in Direct mode (local network transfers bypass the tunnel directly). For very large uploads or downloads, disconnecting Skylark temporarily (or excluding specific apps via Per-app proxy on Android) can still help if your proxy or mobile battery limits throttle throughput.
 
 ## Privacy
 

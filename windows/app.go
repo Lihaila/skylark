@@ -26,7 +26,7 @@ var geositeCN []byte
 //go:embed rules/geoip-cn.srs
 var geoipCN []byte
 
-const version = "1.1.2"
+const version = "1.1.3"
 
 // App holds everything the window can call (methods are bound to window.go.main.App).
 type App struct {
@@ -222,7 +222,7 @@ func (a *App) Ping(ids []string) map[string]int {
 			targets = append(targets, n)
 		}
 	}
-	if res, err := engine.URLTestAll(targets, st.Settings.DirectDNS, 5*time.Second); err == nil {
+	if res, err := engine.URLTestAll(targets, st.Settings.EffectiveDirectDNS(), 5*time.Second); err == nil {
 		return res
 	}
 	out := map[string]int{}

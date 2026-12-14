@@ -102,7 +102,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 ListItem(colors = clear, modifier = Modifier.clickable { editDns = true },
                     headlineContent = { Text(stringResource(R.string.remote_dns)) }, supportingContent = { Text(s.remoteDns) })
                 ListItem(colors = clear, modifier = Modifier.clickable { editDns = false },
-                    headlineContent = { Text(stringResource(R.string.direct_dns)) }, supportingContent = { Text(s.directDns) })
+                    headlineContent = { Text(stringResource(R.string.direct_dns)) }, supportingContent = { Text(s.effectiveDirectDns) })
                 ToggleRow(stringResource(R.string.ipv6), stringResource(R.string.ipv6_desc), s.ipv6) { v ->
                     AppStore.setSettings { it.copy(ipv6 = v) }; VpnState.reload(context)
                 }
@@ -161,14 +161,20 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         AppStore.setSettings { it.copy(perAppPackages = pkgs) }; picking = false; VpnState.reload(context)
     }
     editDns?.let { remote ->
-        var text by remember(remote) { mutableStateOf(if (remote) s.remoteDns else s.directDns) }
+        var text by remember(remote) { mutableStateOf(if (remote) s.remoteDns else s.effectiveDirectDns) }
         AlertDialog(
             onDismissRequest = { editDns = null },
             title = { Text(stringResource(if (remote) R.string.remote_dns else R.string.direct_dns)) },
             text = { OutlinedTextField(text, { text = it.trim() }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(enabled = text.isNotEmpty(), onClick = {
-                    AppStore.setSettings { if (remote) it.copy(remoteDns = text) else it.copy(directDns = text) }
+                    AppStore.setSettings {
+                        if (remote) it.copy(remoteDns = text)
+                        else it.copy(
+                            directDns = text,
+                            directDnsCustomized = text != com.lihaila.skylark.data.Settings.defaultDirectDns(it.homeCountry),
+                        )
+                    }
                     editDns = null; VpnState.reload(context)
                 }) { Text(stringResource(R.string.save)) }
             },

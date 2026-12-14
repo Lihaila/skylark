@@ -65,7 +65,7 @@ struct SettingsView: View {
                             .onSubmit { saveDns() }
                     }
                     LabeledContent("Direct DNS") {
-                        TextField("", text: $directDns, prompt: Text("1.1.1.1"))
+                        TextField("", text: $directDns, prompt: Text(Settings.defaultDirectDns(for: store.state.settings.homeCountry)))
                             .labelsHidden()
                             .multilineTextAlignment(.trailing)
                             .urlKeyboard().disableAutoInput()
@@ -122,8 +122,11 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .onAppear {
                 remoteDns = store.state.settings.remoteDns
-                directDns = store.state.settings.directDns
+                directDns = store.state.settings.effectiveDirectDns
                 proxyPort = "\(store.state.settings.localProxyPort)"
+            }
+            .onChange(of: store.state.settings.directDns) { newValue in
+                directDns = newValue
             }
             .onDisappear {
                 saveDns()
@@ -137,7 +140,13 @@ struct SettingsView: View {
     private func saveDns() {
         let r = remoteDns.trimmingCharacters(in: .whitespaces), d = directDns.trimmingCharacters(in: .whitespaces)
         guard !r.isEmpty, !d.isEmpty, r != store.state.settings.remoteDns || d != store.state.settings.directDns else { return }
-        store.update { $0.settings.remoteDns = r; $0.settings.directDns = d }
+        store.update { s in
+            s.settings.remoteDns = r
+            if d != s.settings.directDns {
+                s.settings.directDns = d
+                s.settings.directDnsCustomized = (d != Settings.defaultDirectDns(for: s.settings.homeCountry))
+            }
+        }
         vpn.reload()
     }
 

@@ -125,7 +125,7 @@ fun RulesScreen(modifier: Modifier = Modifier) {
 
     if (pickingCountry) CountryDialog(Country.normalized(state.settings.homeCountry), onDismiss = { pickingCountry = false }) { code ->
         pickingCountry = false
-        AppStore.setSettings { it.copy(homeCountry = code) }
+        AppStore.setSettings { it.withHomeCountry(code) }
         scope.launch {
             if (code.isNotEmpty() && code != "CN") Country.ensureGeoip(context, code)
             VpnState.reload(context)

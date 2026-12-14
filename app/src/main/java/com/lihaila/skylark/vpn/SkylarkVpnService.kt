@@ -284,19 +284,29 @@ class SkylarkVpnService : VpnService(), PlatformInterface, CommandServerHandler 
         if (options.autoRoute) {
             val dns = options.dnsServerAddress
             while (dns.hasNext()) builder.addDnsServer(dns.next())
-            val r4 = options.inet4RouteAddress
-            if (r4.hasNext()) while (r4.hasNext()) r4.next().let { builder.addRoute(it.address(), it.prefix()) }
-            else builder.addRoute("0.0.0.0", 0)
-            if (hasV6) {
-                val r6 = options.inet6RouteAddress
-                if (r6.hasNext()) while (r6.hasNext()) r6.next().let { builder.addRoute(it.address(), it.prefix()) }
-                else builder.addRoute("::", 0)
-            }
             if (Build.VERSION.SDK_INT >= 33) {
+                val r4 = options.inet4RouteAddress
+                if (r4.hasNext()) while (r4.hasNext()) r4.next().let { builder.addRoute(it.address(), it.prefix()) }
+                else builder.addRoute("0.0.0.0", 0)
+                if (hasV6) {
+                    val r6 = options.inet6RouteAddress
+                    if (r6.hasNext()) while (r6.hasNext()) r6.next().let { builder.addRoute(it.address(), it.prefix()) }
+                    else builder.addRoute("::", 0)
+                }
                 val e4 = options.inet4RouteExcludeAddress
                 while (e4.hasNext()) e4.next().let { builder.excludeRoute(android.net.IpPrefix(java.net.InetAddress.getByName(it.address()), it.prefix())) }
                 val e6 = options.inet6RouteExcludeAddress
                 while (e6.hasNext()) e6.next().let { builder.excludeRoute(android.net.IpPrefix(java.net.InetAddress.getByName(it.address()), it.prefix())) }
+            } else {
+                // API < 33 has no excludeRoute; use libbox's pre-subtracted route ranges instead.
+                val r4 = options.inet4RouteRange
+                if (r4.hasNext()) while (r4.hasNext()) r4.next().let { builder.addRoute(it.address(), it.prefix()) }
+                else builder.addRoute("0.0.0.0", 0)
+                if (hasV6) {
+                    val r6 = options.inet6RouteRange
+                    if (r6.hasNext()) while (r6.hasNext()) r6.next().let { builder.addRoute(it.address(), it.prefix()) }
+                    else builder.addRoute("::", 0)
+                }
             }
 
             val include = options.includePackage

@@ -263,12 +263,19 @@ async function saveSettings(change) {
   setState(await api().SaveSettings(s));
   info = await api().GetInfo(); render();
 }
-$("countrySel").onchange = e => saveSettings(s => s.homeCountry = e.target.value);
+$("countrySel").onchange = e => saveSettings(s => {
+  s.homeCountry = e.target.value;
+  if (!s.directDnsCustomized) {
+    s.directDns = s.homeCountry === "CN" ? "223.5.5.5" : "1.1.1.1";
+  }
+});
 $("langSel").onchange = e => saveSettings(s => s.language = e.target.value);
 $("ipv6").onchange = e => saveSettings(s => s.ipv6 = e.target.checked);
 $("dnsSave").onclick = () => saveSettings(s => {
+  const def = s.homeCountry === "CN" ? "223.5.5.5" : "1.1.1.1";
   s.remoteDns = $("remoteDns").value.trim() || "1.1.1.1";
-  s.directDns = $("directDns").value.trim() || "1.1.1.1";
+  s.directDns = $("directDns").value.trim() || def;
+  s.directDnsCustomized = s.directDns !== def;
 }).then(() => toast(t("saved")));
 $("ruleAdd").onclick = async () => {
   const v = $("ruleValue").value.trim();

@@ -92,6 +92,47 @@ func TestChinaDirectCountryAddsBundledRuleSets(t *testing.T) {
 	if hasRule(c, func(r map[string]any) bool { return reflect.DeepEqual(strs(r["domain_suffix"]), []string{".cn"}) }) >= 0 {
 		t.Error("CN should use bundled geosite/geoip instead of .cn suffix")
 	}
+	if hasRule(c, func(r map[string]any) bool {
+		return reflect.DeepEqual(strs(r["domain_suffix"]), []string{"wechatos.net", "wechatpay.com"}) && r["outbound"] == "direct"
+	}) < 0 {
+		t.Error("missing supplementary WeChat direct domains")
+	}
+	var directServer string
+	for _, x := range m(c["dns"])["servers"].([]any) {
+		if m(x)["tag"] == "dns-direct" {
+			directServer, _ = m(x)["server"].(string)
+		}
+	}
+	eq(t, directServer, "223.5.5.5")
+}
+
+func TestChinaDirectDNSMigrationAndCustomization(t *testing.T) {
+	var s1 Settings
+	if err := json.Unmarshal([]byte(`{"homeCountry":"CN","directDns":"1.1.1.1"}`), &s1); err != nil {
+		t.Fatal(err)
+	}
+	eq(t, s1.DirectDNS, "223.5.5.5")
+	eq(t, s1.DirectDNSCustomized, false)
+
+	s1.SetHomeCountry("US")
+	eq(t, s1.DirectDNS, "1.1.1.1")
+	s1.SetHomeCountry("CN")
+	eq(t, s1.DirectDNS, "223.5.5.5")
+
+	var s2 Settings
+	if err := json.Unmarshal([]byte(`{"homeCountry":"CN","directDns":"119.29.29.29"}`), &s2); err != nil {
+		t.Fatal(err)
+	}
+	eq(t, s2.DirectDNS, "119.29.29.29")
+	eq(t, s2.DirectDNSCustomized, true)
+	s2.SetHomeCountry("US")
+	eq(t, s2.DirectDNS, "119.29.29.29")
+
+	var s3 Settings
+	if err := json.Unmarshal([]byte(`{"homeCountry":"CN","directDns":"1.1.1.1","directDnsCustomized":true}`), &s3); err != nil {
+		t.Fatal(err)
+	}
+	eq(t, s3.EffectiveDirectDNS(), "1.1.1.1")
 }
 
 func TestLegacySettingsMigration(t *testing.T) {
@@ -122,6 +163,9 @@ func TestDirectModeSendsEverythingDirect(t *testing.T) {
 	c := build(t, func(s *AppState) { s.Mode = ModeDirect })
 	eq(t, route(c)["final"], "direct")
 	eq(t, m(c["dns"])["final"], "dns-direct")
+	if hasRule(c, func(r map[string]any) bool { return r["action"] == "sniff" }) >= 0 {
+		t.Error("direct mode should not sniff connections")
+	}
 }
 
 func TestNoServerFallsBackToDirect(t *testing.T) {
@@ -165,16 +209,42 @@ func TestCustomRulesKeepOrderAndActions(t *testing.T) {
 func TestTunAndClockSettings(t *testing.T) {
 	c := build(t, nil)
 	tun := m(c["inbounds"].([]any)[0])
-	eq(t, tun["stack"], "gvisor")
-	eq(t, tun["mtu"], 9000)
+	eq(t, tun["stack"], "mixed")
+	eq(t, tun["mtu"], 65535)
 	eq(t, strs(tun["address"]), []string{"172.19.0.1/30", "fdfe:dcba:9876::1/126"})
-	if hasRule(c, func(r map[string]any) bool { return r["ip_version"] == float64(6) && r["action"] == "reject" }) < 0 {
-		t.Error("expected IPv6 reject rule when IPv6 is off")
+	excluded := strs(tun["route_exclude_address"])
+	hasEx := func(cidr string) bool {
+		for _, x := range excluded {
+			if x == cidr {
+				return true
+			}
+		}
+		return false
+	}
+	if !hasEx("192.168.0.0/16") || !hasEx("10.0.0.0/8") || !hasEx("fe80::/10") {
+		t.Errorf("missing expected LAN exclusions: %v", excluded)
+	}
+	if hasEx("172.16.0.0/12") || hasEx("fc00::/7") {
+		t.Errorf("LAN exclusions must not overlap TUN or FakeIP ranges: %v", excluded)
+	}
+	v6Idx := hasRule(c, func(r map[string]any) bool { return r["ip_version"] == float64(6) && r["action"] == "reject" })
+	privIdx := hasRule(c, func(r map[string]any) bool { return r["ip_is_private"] == true && r["outbound"] == "direct" })
+	sniffIdx := hasRule(c, func(r map[string]any) bool { return r["action"] == "sniff" })
+	if v6Idx < 0 || privIdx < 0 || sniffIdx < 0 || !(v6Idx < sniffIdx && privIdx < sniffIdx) {
+		t.Errorf("expected IPv6 reject (%d) and private direct (%d) before sniff (%d)", v6Idx, privIdx, sniffIdx)
+	}
+	if sniffIdx >= 0 {
+		r := rules(c)[sniffIdx]
+		if !reflect.DeepEqual(strs(r["sniffer"]), []string{"http", "tls", "quic"}) {
+			t.Errorf("unexpected sniffers: %v", r["sniffer"])
+		}
+		eq(t, r["timeout"], "100ms")
 	}
 	if hasRule(c, func(r map[string]any) bool { return r["protocol"] == "quic" && r["action"] == "reject" }) < 0 {
 		t.Error("expected QUIC reject rule when proxying")
 	}
 	eq(t, m(c["dns"])["strategy"], "ipv4_only")
+	eq(t, m(c["dns"])["reverse_mapping"], true)
 	hasFakeIP := false
 	for _, x := range m(c["dns"])["servers"].([]any) {
 		if m(x)["tag"] == "dns-fakeip" {

@@ -105,7 +105,7 @@ fun ServersScreen(actions: AppActions, scope: CoroutineScope, modifier: Modifier
     var updating by remember { mutableStateOf(false) }
 
     fun testAll() {
-        Latency.testAll(context, state.nodes, state.settings.directDns)
+        Latency.testAll(context, state.nodes, state.settings.effectiveDirectDns)
     }
 
     Column(modifier.fillMaxSize()) {

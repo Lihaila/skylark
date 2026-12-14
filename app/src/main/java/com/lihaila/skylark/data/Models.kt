@@ -77,15 +77,43 @@ data class Settings(
     val perAppMode: PerAppMode = PerAppMode.OFF,
     val perAppPackages: Set<String> = emptySet(),
     val remoteDns: String = "1.1.1.1",
-    val directDns: String = "1.1.1.1",
+    val directDns: String = DEFAULT_DIRECT_DNS_GLOBAL,
+    /** True once the user explicitly enters a non-default Direct DNS in Settings. */
+    val directDnsCustomized: Boolean = false,
 ) {
+    val effectiveDirectDns: String
+        get() {
+            val trimmed = directDns.trim()
+            val fallback = defaultDirectDns(homeCountry)
+            if (trimmed.isEmpty()) return fallback
+            if (!directDnsCustomized && com.lihaila.skylark.core.Country.normalized(homeCountry) == "CN" && trimmed == DEFAULT_DIRECT_DNS_GLOBAL) {
+                return DEFAULT_DIRECT_DNS_CHINA
+            }
+            return trimmed
+        }
+
+    fun withHomeCountry(code: String): Settings {
+        val normalized = com.lihaila.skylark.core.Country.normalized(code)
+        return copy(
+            homeCountry = normalized,
+            directDns = if (directDnsCustomized) directDns else defaultDirectDns(normalized),
+        )
+    }
+
     fun toJson() = JSONObject()
         .put("homeCountry", homeCountry)
         .put("blockAds", blockAds).put("ipv6", ipv6)
         .put("perAppMode", perAppMode.name).put("perAppPackages", JSONArray(perAppPackages.toList()))
         .put("remoteDns", remoteDns).put("directDns", directDns)
+        .put("directDnsCustomized", directDnsCustomized)
 
     companion object {
+        const val DEFAULT_DIRECT_DNS_GLOBAL = "1.1.1.1"
+        const val DEFAULT_DIRECT_DNS_CHINA = "223.5.5.5"
+
+        fun defaultDirectDns(homeCountry: String): String =
+            if (com.lihaila.skylark.core.Country.normalized(homeCountry) == "CN") DEFAULT_DIRECT_DNS_CHINA else DEFAULT_DIRECT_DNS_GLOBAL
+
         fun fromJson(o: JSONObject?): Settings {
             if (o == null) return Settings()
             val pkgs = o.optJSONArray("perAppPackages")
@@ -98,6 +126,15 @@ data class Settings(
                 legacyBypassChina -> "CN"
                 else -> ""
             }
+            val rawDirectDns = o.optString("directDns", "").trim()
+            val fallback = defaultDirectDns(home)
+            val (resolvedDirectDns, customized) = when {
+                o.has("directDnsCustomized") -> (rawDirectDns.ifEmpty { fallback }) to o.optBoolean("directDnsCustomized", false)
+                rawDirectDns.isEmpty() || (home == "CN" && rawDirectDns == DEFAULT_DIRECT_DNS_GLOBAL) ->
+                    // Upgrade v1.1.0–v1.1.2 CN users off Cloudflare UDP 53 onto mainland Alibaba DNS.
+                    fallback to false
+                else -> rawDirectDns to (rawDirectDns != fallback)
+            }
             return Settings(
                 homeCountry = home,
                 blockAds = o.optBoolean("blockAds", true),
@@ -105,7 +142,8 @@ data class Settings(
                 perAppMode = runCatching { PerAppMode.valueOf(o.optString("perAppMode")) }.getOrDefault(PerAppMode.OFF),
                 perAppPackages = if (pkgs == null) emptySet() else (0 until pkgs.length()).map { pkgs.getString(it) }.toSet(),
                 remoteDns = o.optString("remoteDns", "1.1.1.1"),
-                directDns = o.optString("directDns", "1.1.1.1"),
+                directDns = resolvedDirectDns,
+                directDnsCustomized = customized,
             )
         }
     }
