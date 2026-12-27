@@ -135,6 +135,22 @@ func TestAnyTls(t *testing.T) {
 	eq(t, o["password"], "pw")
 }
 
+func TestSkylarp(t *testing.T) {
+	n, o := one(t, "skylarp://secret123@166.88.101.67:55000?look=quic&sni=www.bing.com&paths=4&fec=1&harq=1&up=50&down=200#Evox")
+	eq(t, n.Name, "Evox")
+	eq(t, o["type"], "skylarp")
+	eq(t, o["server"], "166.88.101.67")
+	eq(t, o["server_port"], 55000)
+	eq(t, o["password"], "secret123")
+	eq(t, o["look"], "quic")
+	eq(t, o["sni"], "www.bing.com")
+	eq(t, o["paths"], 4)
+	eq(t, m(o["fec"])["enabled"], true)
+	eq(t, m(o["fec"])["harq"], true)
+	eq(t, o["up_mbps"], 50)
+	eq(t, o["down_mbps"], 200)
+}
+
 func TestSocksWithCredentials(t *testing.T) {
 	_, o := one(t, "socks5://user:pass@10.0.0.1:1080#S")
 	eq(t, o["type"], "socks")

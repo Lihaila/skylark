@@ -126,6 +126,23 @@ final class LinkParserTests: XCTestCase {
         XCTAssertEqual(o["password"] as? String, "pw")
     }
 
+    func testSkylarp() throws {
+        let (n, o) = try one("skylarp://secret123@166.88.101.67:55000?look=quic&sni=www.bing.com&paths=4&fec=1&harq=1&up=50&down=200#Evox")
+        XCTAssertEqual(n.name, "Evox")
+        XCTAssertEqual(o["type"] as? String, "skylarp")
+        XCTAssertEqual(o["server"] as? String, "166.88.101.67")
+        XCTAssertEqual(o["server_port"] as? Int, 55000)
+        XCTAssertEqual(o["password"] as? String, "secret123")
+        XCTAssertEqual(o["look"] as? String, "quic")
+        XCTAssertEqual(o["sni"] as? String, "www.bing.com")
+        XCTAssertEqual(o["paths"] as? Int, 4)
+        let fec = try XCTUnwrap(o["fec"] as? [String: Any])
+        XCTAssertEqual(fec["enabled"] as? Bool, true)
+        XCTAssertEqual(fec["harq"] as? Bool, true)
+        XCTAssertEqual(o["up_mbps"] as? Int, 50)
+        XCTAssertEqual(o["down_mbps"] as? Int, 200)
+    }
+
     func testSocksWithCredentials() throws {
         let (_, o) = try one("socks5://user:pass@10.0.0.1:1080#S")
         XCTAssertEqual(o["type"] as? String, "socks")

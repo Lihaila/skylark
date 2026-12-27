@@ -26,7 +26,7 @@ Skylark is not available in mainland China or France.
 ## Features
 
 - **Add servers quickly:** share link, QR code, subscription URL or manual entry
-- **Protocols:** Shadowsocks, VMess, VLESS (with Reality and XTLS Vision), Trojan, Hysteria2, TUIC, AnyTLS and SOCKS5
+- **Protocols:** [**skylarp**](https://github.com/Lihaila/skylarp) (built-in multipath QUIC + Zero-RTT adaptive FEC + ML-KEM-768 post-quantum protocol for high-loss routes), Shadowsocks, VMess, VLESS (with Reality and XTLS Vision), Trojan, Hysteria2, TUIC, AnyTLS and SOCKS5
 - **Subscription formats:** base64 link lists, Clash YAML and sing-box JSON
 - **Smart mode:** optionally send sites in a chosen country direct while everything else uses the proxy, with Global and Direct one tap away
 - **Your own rules:** match by domain, keyword, IP range or country, then Proxy, Direct or Block

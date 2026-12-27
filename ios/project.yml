@@ -13,8 +13,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: 9VR66834PF
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: 1.1.3
-    CURRENT_PROJECT_VERSION: 8
+    MARKETING_VERSION: 1.2.0
+    CURRENT_PROJECT_VERSION: 9
     SWIFT_VERSION: "5.0"
     # libbox (Go) needs libresolv and has no bitcode.
     OTHER_LDFLAGS: ["-lresolv"]
@@ -54,7 +54,7 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         CFBundleURLTypes:
           - CFBundleURLName: com.lihaila.skylark.import
-            CFBundleURLSchemes: [ss, vmess, vless, trojan, hysteria2, hy2, tuic, anytls, skylark]
+            CFBundleURLSchemes: [ss, vmess, vless, trojan, hysteria2, hy2, tuic, anytls, skylarp, skylark]
         CFBundleLocalizations: [en, zh-Hans, zh-Hant]
     settings:
       base:
@@ -130,7 +130,7 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         CFBundleURLTypes:
           - CFBundleURLName: com.lihaila.skylark.import
-            CFBundleURLSchemes: [ss, vmess, vless, trojan, hysteria2, hy2, tuic, anytls, skylark]
+            CFBundleURLSchemes: [ss, vmess, vless, trojan, hysteria2, hy2, tuic, anytls, skylarp, skylark]
         CFBundleLocalizations: [en, zh-Hans, zh-Hant]
     settings:
       base:

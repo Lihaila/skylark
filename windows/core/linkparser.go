@@ -17,7 +17,7 @@ import (
 
 type obj = map[string]any
 
-var schemes = []string{"ss", "vmess", "vless", "trojan", "hysteria2", "hy2", "tuic", "anytls", "socks", "socks5"}
+var schemes = []string{"ss", "vmess", "vless", "trojan", "hysteria2", "hy2", "tuic", "anytls", "skylarp", "socks", "socks5"}
 
 func IsShareLink(text string) bool {
 	t := strings.ToLower(strings.TrimSpace(text))
@@ -87,6 +87,8 @@ func ParseLink(link string) (Node, bool) {
 		return parseTuic(link)
 	case "anytls":
 		return parseAnyTls(link)
+	case "skylarp":
+		return parseSkylarp(link)
 	case "socks", "socks5":
 		return parseSocks(link)
 	}
@@ -303,6 +305,76 @@ func parseAnyTls(link string) (Node, bool) {
 	return node(orDefault(decode(after(link, "#")), fmt.Sprintf("%s:%d", host, port)), out)
 }
 
+func parseSkylarp(link string) (Node, bool) {
+	u, host, ok := parseURL(link)
+	if !ok {
+		return Node{}, false
+	}
+	port, ok := urlPort(u, 55000)
+	if !ok {
+		return Node{}, false
+	}
+	p := params(u.RawQuery)
+	user, pass, hasPass := userPart(u)
+	out := obj{"type": "skylarp", "server": host, "server_port": port}
+	if hasPass {
+		out["user_id"], out["password"] = user, pass
+	} else {
+		out["password"] = user
+	}
+	if look := firstNonEmpty(p["look"], p["obfs"]); look != "" {
+		out["look"] = strings.ToLower(look)
+	}
+	if sni := p["sni"]; sni != "" {
+		out["sni"] = sni
+	}
+	if n, err := strconv.Atoi(p["paths"]); err == nil && n > 0 {
+		out["paths"] = n
+	}
+	fecObj := obj{}
+	if v, ok := p["fec"]; ok {
+		fecObj["enabled"] = v == "1" || strings.EqualFold(v, "true")
+	}
+	if v, ok := p["harq"]; ok {
+		fecObj["harq"] = v == "1" || strings.EqualFold(v, "true")
+	}
+	if len(fecObj) > 0 {
+		out["fec"] = fecObj
+	}
+	if v, ok := p["pq"]; ok {
+		out["pq"] = v == "1" || strings.EqualFold(v, "true")
+	}
+	if n, err := strconv.Atoi(p["up"]); err == nil && n > 0 {
+		out["up_mbps"] = n
+	}
+	if n, err := strconv.Atoi(p["down"]); err == nil && n > 0 {
+		out["down_mbps"] = n
+	}
+	if ports := p["ports"]; ports != "" {
+		var list []string
+		for _, item := range strings.Split(ports, ",") {
+			if item = strings.TrimSpace(item); item != "" {
+				list = append(list, item)
+			}
+		}
+		if len(list) > 0 {
+			out["server_ports"] = list
+		}
+	}
+	if also := p["also"]; also != "" {
+		var list []string
+		for _, item := range strings.Split(also, ",") {
+			if item = strings.TrimSpace(item); item != "" {
+				list = append(list, item)
+			}
+		}
+		if len(list) > 0 {
+			out["also"] = list
+		}
+	}
+	return node(orDefault(decode(after(link, "#")), fmt.Sprintf("%s:%d", host, port)), out)
+}
+
 func parseSocks(link string) (Node, bool) {
 	fixed := strings.Replace(before(link, "#"), "socks5://", "socks://", 1)
 	u, host, ok := parseURL(fixed)
@@ -325,7 +397,7 @@ func parseSocks(link string) (Node, bool) {
 // ---- subscription formats
 
 var supportedOutbounds = map[string]bool{"shadowsocks": true, "vmess": true, "vless": true, "trojan": true, "hysteria2": true,
-	"tuic": true, "anytls": true, "socks": true, "http": true, "hysteria": true, "shadowtls": true, "ssh": true}
+	"tuic": true, "anytls": true, "skylarp": true, "socks": true, "http": true, "hysteria": true, "shadowtls": true, "ssh": true}
 
 func parseSingBox(text string) ([]Node, bool) {
 	var root struct {
@@ -463,6 +535,20 @@ func clashProxy(m map[string]any) (Node, bool) {
 	case "anytls":
 		out["type"], out["password"] = "anytls", s("password")
 		out["tls"] = tlsObject(sni, b("skip-cert-verify"), alpn, fp)
+	case "skylarp":
+		out["type"], out["password"] = "skylarp", s("password")
+		if s("user-id") != "" {
+			out["user_id"] = s("user-id")
+		}
+		if s("look") != "" {
+			out["look"] = s("look")
+		}
+		if s("sni") != "" {
+			out["sni"] = s("sni")
+		}
+		if n, err := strconv.Atoi(s("paths")); err == nil && n > 0 {
+			out["paths"] = n
+		}
 	case "socks5":
 		out["type"] = "socks"
 		if s("username") != "" {

@@ -6,7 +6,7 @@ import Yams
 enum LinkParser {
     typealias JSON = [String: Any]
 
-    private static let schemes = ["ss", "vmess", "vless", "trojan", "hysteria2", "hy2", "tuic", "anytls", "socks", "socks5"]
+    private static let schemes = ["ss", "vmess", "vless", "trojan", "hysteria2", "hy2", "tuic", "anytls", "skylarp", "socks", "socks5"]
 
     static func isShareLink(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -40,6 +40,7 @@ enum LinkParser {
         case "hysteria2", "hy2": return parseHy2(link)
         case "tuic": return parseTuic(link)
         case "anytls": return parseAnyTls(link)
+        case "skylarp": return parseSkylarp(link)
         case "socks", "socks5": return parseSocks(link)
         default: return nil
         }
@@ -160,6 +161,39 @@ enum LinkParser {
         return node(name.isEmpty ? "\(host):\(port)" : name, out)
     }
 
+    private static func parseSkylarp(_ link: String) -> Node? {
+        guard let comps = URLComponents(string: before(link, "#")), let host = comps.host else { return nil }
+        let port = comps.port ?? 55000
+        let p = params(comps.percentEncodedQuery ?? "")
+        var out: JSON = ["type": "skylarp", "server": host, "server_port": port]
+        if let pass = comps.percentEncodedPassword {
+            out["user_id"] = decode(comps.percentEncodedUser ?? "")
+            out["password"] = decode(pass)
+        } else {
+            out["password"] = decode(comps.percentEncodedUser ?? "")
+        }
+        if let look = p["look"] ?? p["obfs"], !look.isEmpty { out["look"] = look.lowercased() }
+        if let sni = p["sni"], !sni.isEmpty { out["sni"] = sni }
+        if let n = Int(p["paths"] ?? ""), n > 0 { out["paths"] = n }
+        var fecObj: JSON = [:]
+        if let v = p["fec"] { fecObj["enabled"] = (v == "1" || v.lowercased() == "true") }
+        if let v = p["harq"] { fecObj["harq"] = (v == "1" || v.lowercased() == "true") }
+        if !fecObj.isEmpty { out["fec"] = fecObj }
+        if let v = p["pq"] { out["pq"] = (v == "1" || v.lowercased() == "true") }
+        if let n = Int(p["up"] ?? ""), n > 0 { out["up_mbps"] = n }
+        if let n = Int(p["down"] ?? ""), n > 0 { out["down_mbps"] = n }
+        if let ports = p["ports"] {
+            let list = ports.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if !list.isEmpty { out["server_ports"] = list }
+        }
+        if let also = p["also"] {
+            let list = also.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if !list.isEmpty { out["also"] = list }
+        }
+        let name = decode(after(link, "#"))
+        return node(name.isEmpty ? "\(host):\(port)" : name, out)
+    }
+
     private static func parseSocks(_ link: String) -> Node? {
         let fixed = before(link, "#").replacingOccurrences(of: "socks5://", with: "socks://")
         guard let comps = URLComponents(string: fixed), let host = comps.host, let port = comps.port else { return nil }
@@ -175,7 +209,7 @@ enum LinkParser {
 
     // MARK: - subscription formats
 
-    private static let supportedOutbounds: Set<String> = ["shadowsocks", "vmess", "vless", "trojan", "hysteria2", "tuic", "anytls", "socks", "http", "hysteria", "shadowtls", "ssh"]
+    private static let supportedOutbounds: Set<String> = ["shadowsocks", "vmess", "vless", "trojan", "hysteria2", "tuic", "anytls", "skylarp", "socks", "http", "hysteria", "shadowtls", "ssh"]
 
     private static func parseSingBox(_ text: String) -> [Node]? {
         guard let root = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? JSON,
@@ -253,6 +287,12 @@ enum LinkParser {
         case "anytls":
             out["type"] = "anytls"; out["password"] = s("password")
             out["tls"] = tlsObject(sni: sni, insecure: b("skip-cert-verify"), alpn: alpn, fp: fp)
+        case "skylarp":
+            out["type"] = "skylarp"; out["password"] = s("password")
+            if !s("user-id").isEmpty { out["user_id"] = s("user-id") }
+            if !s("look").isEmpty { out["look"] = s("look") }
+            if !s("sni").isEmpty { out["sni"] = s("sni") }
+            if let n = Int(s("paths")), n > 0 { out["paths"] = n }
         case "socks5":
             out["type"] = "socks"
             if !s("username").isEmpty { out["username"] = s("username"); out["password"] = s("password") }

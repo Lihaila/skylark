@@ -4,6 +4,8 @@ go 1.26.0
 
 replace github.com/sagernet/sing-box => ../sing-box
 
+replace github.com/Lihaila/skylarp => ../skylarp
+
 require (
 	github.com/sagernet/sing v0.9.7-0.20261023115459-5dc452e537bf
 	github.com/sagernet/sing-box v1.14.4
@@ -14,6 +16,7 @@ require (
 
 require (
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3 // indirect
+	github.com/Lihaila/skylarp v0.0.0 // indirect
 	github.com/ajg/form v1.5.1 // indirect
 	github.com/andybalholm/brotli v1.1.0 // indirect
 	github.com/anytls/sing-anytls v0.0.11 // indirect

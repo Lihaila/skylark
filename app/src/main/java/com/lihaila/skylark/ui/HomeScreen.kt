@@ -237,6 +237,7 @@ fun typeLabel(type: String) = when (type) {
     "hysteria2" -> "Hysteria2"
     "tuic" -> "TUIC"
     "anytls" -> "AnyTLS"
+    "skylarp" -> "Skylarp"
     "socks" -> "SOCKS5"
     "http" -> "HTTP"
     else -> type

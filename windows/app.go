@@ -26,7 +26,7 @@ var geositeCN []byte
 //go:embed rules/geoip-cn.srs
 var geoipCN []byte
 
-const version = "1.1.3"
+const version = "1.2.0"
 
 // App holds everything the window can call (methods are bound to window.go.main.App).
 type App struct {

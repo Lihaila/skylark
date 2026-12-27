@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")/../sing-box"
 python3 ../scripts/patches/reality-client-version.py .
+python3 ../scripts/patches/skylarp-protocol.py .
 export GOPROXY=https://goproxy.cn,direct GOSUMDB=sum.golang.google.cn
 export PATH=$HOME/go/bin:$PATH
 rm -rf Libbox.xcframework

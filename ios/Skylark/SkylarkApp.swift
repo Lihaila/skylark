@@ -501,6 +501,7 @@ func typeLabel(_ type: String) -> String {
     case "hysteria2": "Hysteria2"
     case "tuic": "TUIC"
     case "anytls": "AnyTLS"
+    case "skylarp": "Skylarp"
     case "socks": "SOCKS5"
     case "http": "HTTP"
     default: type

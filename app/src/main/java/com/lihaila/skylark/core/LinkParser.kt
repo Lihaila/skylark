@@ -15,7 +15,7 @@ import java.net.URLDecoder
  */
 object LinkParser {
 
-    private val schemes = listOf("ss", "vmess", "vless", "trojan", "hysteria2", "hy2", "tuic", "anytls", "socks", "socks5")
+    private val schemes = listOf("ss", "vmess", "vless", "trojan", "hysteria2", "hy2", "tuic", "anytls", "skylarp", "socks", "socks5")
 
     fun isShareLink(text: String): Boolean = schemes.any { text.trim().startsWith("$it://", ignoreCase = true) }
 
@@ -46,6 +46,7 @@ object LinkParser {
             "hysteria2", "hy2" -> parseHy2(link)
             "tuic" -> parseTuic(link)
             "anytls" -> parseAnyTls(link)
+            "skylarp" -> parseSkylarp(link)
             "socks", "socks5" -> parseSocks(link)
             else -> null
         }
@@ -182,6 +183,36 @@ object LinkParser {
         return Node(name = decode(link.substringAfter('#', "")).ifEmpty { "$host:${uri.port}" }, outbound = out.toString())
     }
 
+    private fun parseSkylarp(link: String): Node {
+        val uri = URI(link.substringBefore('#'))
+        val p = params(uri.rawQuery ?: "")
+        val host = uri.host.trim('[', ']')
+        val port = if (uri.port > 0) uri.port else 55000
+        val rawUser = uri.rawUserInfo ?: ""
+        val out = JSONObject().put("type", "skylarp").put("server", host).put("server_port", port)
+        if (rawUser.contains(':')) {
+            out.put("user_id", decode(rawUser.substringBefore(':')))
+            out.put("password", decode(rawUser.substringAfter(':')))
+        } else {
+            out.put("password", decode(rawUser))
+        }
+        (p["look"] ?: p["obfs"])?.takeIf { it.isNotEmpty() }?.let { out.put("look", it.lowercase()) }
+        p["sni"]?.takeIf { it.isNotEmpty() }?.let { out.put("sni", it) }
+        p["paths"]?.toIntOrNull()?.takeIf { it > 0 }?.let { out.put("paths", it) }
+        val fecObj = JSONObject()
+        p["fec"]?.let { fecObj.put("enabled", it == "1" || it.equals("true", ignoreCase = true)) }
+        p["harq"]?.let { fecObj.put("harq", it == "1" || it.equals("true", ignoreCase = true)) }
+        if (fecObj.length() > 0) out.put("fec", fecObj)
+        p["pq"]?.let { out.put("pq", it == "1" || it.equals("true", ignoreCase = true)) }
+        p["up"]?.toIntOrNull()?.takeIf { it > 0 }?.let { out.put("up_mbps", it) }
+        p["down"]?.toIntOrNull()?.takeIf { it > 0 }?.let { out.put("down_mbps", it) }
+        p["ports"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+            ?.let { out.put("server_ports", JSONArray(it)) }
+        p["also"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+            ?.let { out.put("also", JSONArray(it)) }
+        return Node(name = decode(link.substringAfter('#', "")).ifEmpty { "$host:$port" }, outbound = out.toString())
+    }
+
     private fun parseSocks(link: String): Node {
         val uri = URI(link.substringBefore('#').replaceFirst("socks5://", "socks://"))
         val out = JSONObject().put("type", "socks").put("server", uri.host).put("server_port", uri.port)
@@ -194,7 +225,7 @@ object LinkParser {
 
     // ---------- subscription formats ----------
 
-    private val supportedOutbounds = setOf("shadowsocks", "vmess", "vless", "trojan", "hysteria2", "tuic", "anytls", "socks", "http", "hysteria", "shadowtls", "ssh")
+    private val supportedOutbounds = setOf("shadowsocks", "vmess", "vless", "trojan", "hysteria2", "tuic", "anytls", "skylarp", "socks", "http", "hysteria", "shadowtls", "ssh")
 
     private fun parseSingBox(text: String): List<Node>? = runCatching {
         val arr = JSONObject(text).getJSONArray("outbounds")
@@ -269,6 +300,12 @@ object LinkParser {
                 .put("udp_relay_mode", s("udp-relay-mode").ifEmpty { "native" })
                 .put("tls", tlsObject(sni, b("skip-cert-verify"), alpn.ifEmpty { "h3" }, ""))
             "anytls" -> out.put("type", "anytls").put("password", s("password")).put("tls", tlsObject(sni, b("skip-cert-verify"), alpn, fp))
+            "skylarp" -> out.put("type", "skylarp").put("password", s("password")).apply {
+                if (s("user-id").isNotEmpty()) put("user_id", s("user-id"))
+                if (s("look").isNotEmpty()) put("look", s("look"))
+                if (s("sni").isNotEmpty()) put("sni", s("sni"))
+                s("paths").toIntOrNull()?.takeIf { it > 0 }?.let { put("paths", it) }
+            }
             "socks5" -> out.put("type", "socks").apply {
                 if (s("username").isNotEmpty()) put("username", s("username")).put("password", s("password"))
             }

@@ -1,0 +1,12 @@
+# Build artifacts
+/dist/
+/skylarp-server
+/skylarp-cli
+*.exe
+*.out
+*.test
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

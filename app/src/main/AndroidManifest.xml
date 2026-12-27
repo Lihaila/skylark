@@ -51,6 +51,7 @@
                 <data android:scheme="hy2" />
                 <data android:scheme="tuic" />
                 <data android:scheme="anytls" />
+                <data android:scheme="skylarp" />
                 <data android:scheme="skylark" />
             </intent-filter>
             <intent-filter>
