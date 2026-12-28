@@ -134,8 +134,9 @@ function renderSettings() {
   $("directDns").value = s.directDns;
   $("ipv6").checked = s.ipv6;
   $("ver").textContent = info.version;
-  $("deactivateBtn").classList.toggle("hidden", info.licenseKey === "DEV"); // test builds have no real license
-  $("lic").textContent = info.licensed ? `${info.licenseEmail} · ${info.licenseKey}` : "—";
+  const noRealKey = info.licenseKey === "DEV" || info.licenseKey === "FREE"; // test and free builds have no real license
+  $("deactivateBtn").classList.toggle("hidden", noRealKey);
+  $("lic").textContent = !info.licensed ? "—" : (info.licenseKey === "FREE" ? info.licenseEmail : `${info.licenseEmail} · ${info.licenseKey}`);
 }
 
 function render() {

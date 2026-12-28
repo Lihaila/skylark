@@ -35,6 +35,10 @@ const (
 // devUnlock is set by `-ldflags "-X main.devUnlock=1"` for test builds handed to the developer.
 var devUnlock = ""
 
+// freeEdition makes the official build free to use without a license key (Dec 2026 launch promo).
+// Set it to "" (or build with `-X main.freeEdition=`) to turn paid licensing back on in a later release.
+var freeEdition = "1"
+
 type tokenPayload struct {
 	Key    string `json:"key"`    // masked, for display
 	Email  string `json:"email"`
@@ -100,6 +104,9 @@ func verifyToken(token string) (*tokenPayload, error) {
 func (l *License) Status() LicenseStatus {
 	if devUnlock == "1" {
 		return LicenseStatus{Valid: true, Email: "developer build", MaskedKey: "DEV"}
+	}
+	if freeEdition == "1" {
+		return LicenseStatus{Valid: true, Email: "Free edition", MaskedKey: "FREE"}
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
